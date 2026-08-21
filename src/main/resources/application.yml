@@ -1,0 +1,131 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: payments-service
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/placetopay}
+    username: ${POSTGRES_USER:placetopay}
+    password: ${POSTGRES_PASSWORD:placetopay}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+  jackson:
+    time-zone: UTC
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+placetopay:
+  login: ${PLACETOPAY_LOGIN:}
+  secret-key: ${PLACETOPAY_SECRET_KEY:}
+  base-url: ${PLACETOPAY_BASE_URL:https://checkout-test.placetopay.ec}
+  autopay-base-url: ${PLACETOPAY_AUTOPAY_BASE_URL:https://api-test.placetopay.com}
+  time-expiration: ${PLACETOPAY_TIME_EXPIRATION:15}
+  connect-timeout: ${PLACETOPAY_CONNECT_TIMEOUT:5000}
+  read-timeout: ${PLACETOPAY_READ_TIMEOUT:10000}
+  reconcile:
+    cron: ${PLACETOPAY_RECONCILE_CRON:0 */5 * * * *}
+    batch-size: ${PLACETOPAY_RECONCILE_BATCH_SIZE:100}
+
+resilience4j:
+  circuitbreaker:
+    circuitBreakerAspectOrder: 1
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+    instances:
+      placetopay:
+        base-config: default
+  retry:
+    retryAspectOrder: 2
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - org.springframework.web.client.RestClientException
+          - com.placetopay.payments.infrastructure.placetopay.PlacetoPayServerException
+        ignore-exceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+    instances:
+      placetopay:
+        base-config: default
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
+        cancel-running-future: true
+    instances:
+      placetopay:
+        base-config: default
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production}
+  expiration: 86400000
+
+ratelimit:
+  max-requests: ${RATE_LIMIT_MAX_REQUESTS:10}
+  window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+  enabled: ${RATE_LIMIT_ENABLED:true}
+
+logging:
+  structured:
+    format:
+      console: ecs

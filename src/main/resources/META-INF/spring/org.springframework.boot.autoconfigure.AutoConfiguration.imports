@@ -1,0 +1,2 @@
+com.placetopay.payments.infrastructure.idempotency.IdempotencyAutoConfiguration
+com.placetopay.payments.infrastructure.ratelimit.RateLimiterAutoConfiguration

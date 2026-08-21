@@ -3,7 +3,7 @@
 Backend de procesamiento de pagos con PlacetoPay (Spring Boot + Docker Compose).
 
 ## Stack
-- Java 21 + Spring Boot 3.x
+- Java 21 + Spring Boot 4.0.7
 - PostgreSQL 16, Redis 7, RabbitMQ 3
 - Clean/Hexagonal Architecture
 - Flyway migrations
