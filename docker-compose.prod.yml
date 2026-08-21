@@ -19,11 +19,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -34,7 +34,7 @@ services:
     image: rabbitmq:3-alpine
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?RABBITMQ_USER is required}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
@@ -53,10 +53,16 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SPRING_PROFILES_ACTIVE: prod
       POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-placetopay}
       REDIS_HOST: redis
       RABBITMQ_HOST: rabbitmq
+      # TLS is terminated at the reverse proxy level (nginx/ALB).
+      # The app listens on 8080 internally with TLS disabled in prod
+      # when behind a trusted proxy. To enable TLS directly, set
+      # SERVER_SSL_ENABLED=true and mount the keystore.
+      SERVER_PORT: 8080
+      SERVER_SSL_ENABLED: ${SERVER_SSL_ENABLED:-false}
     ports:
       - "${SERVER_PORT:-8080}:8080"
     depends_on:

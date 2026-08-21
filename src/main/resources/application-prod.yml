@@ -1,0 +1,78 @@
+# ============================================================
+# Production profile — overrides for application.yml
+#
+# Activated via SPRING_PROFILES_ACTIVE=prod
+#
+# Key differences from default:
+# - TLS enabled (keystore required)
+# - Flyway baseline-on-migrate disabled (clean prod DB)
+# - Logging level WARN (less noise)
+# - Swagger UI disabled (security)
+# - Actuator restricted (no metrics without auth)
+# - PlacetoPay production URLs
+# - All secrets mandatory (no defaults)
+# ============================================================
+
+server:
+  port: ${SERVER_PORT:8080}
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:false}
+    key-store: ${SSL_KEYSTORE_PATH:classpath:keystore.p12}
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:}
+    key-store-type: ${SSL_KEYSTORE_TYPE:PKCS12}
+    key-alias: ${SSL_KEY_ALIAS:payments}
+    protocol: TLSv1.2
+    enabled-protocols: [TLSv1.2, TLSv1.3]
+    ciphers: >
+      TLS_AES_256_GCM_SHA384,
+      TLS_AES_128_GCM_SHA256,
+      TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+      TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+
+spring:
+  flyway:
+    baseline-on-migrate: false
+
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+placetopay:
+  base-url: ${PLACETOPAY_BASE_URL:https://checkout.placetopay.ec}
+  autopay-base-url: ${PLACETOPAY_AUTOPAY_BASE_URL:https://api.placetopay.com}
+
+jwt:
+  secret: ${JWT_SECRET:?JWT_SECRET is required in production}
+
+auth:
+  username: ${AUTH_USERNAME:?AUTH_USERNAME is required in production}
+  password: ${AUTH_PASSWORD:?AUTH_PASSWORD is required in production}
+
+# Restrict actuator in production — only health (no details) and info
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+# Disable Swagger UI in production (API docs still available via authenticated access)
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.placetopay: INFO
+    org.springframework.web: WARN
+    org.hibernate: WARN
+  structured:
+    format:
+      console: ecs

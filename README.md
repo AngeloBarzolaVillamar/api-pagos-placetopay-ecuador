@@ -124,7 +124,7 @@ mvn verify
 ```bash
 # 1. Crear .env con credenciales de produccion (ver .env.example)
 cp .env.example .env
-# Editar TODAS las variables — passwords son obligatorias (sin defaults debiles)
+# Editar TODAS las variables — passwords son obligatorios (sin defaults debiles)
 
 # 2. Construir y levantar
 docker-compose -f docker-compose.prod.yml up -d --build
@@ -135,10 +135,44 @@ curl http://localhost:8080/actuator/health
 
 El archivo `docker-compose.prod.yml` incluye:
 - **PostgreSQL 16** con healthcheck y volumen persistente
-- **Redis 7** con maxmemory 256mb + eviction LRU
-- **RabbitMQ 3** con healthcheck y volumen persistente
-- **App** con healthcheck, depends_on service_healthy, red bridge `payments-net`
-- **Passwords obligatorias** (`POSTGRES_PASSWORD:?`, `RABBITMQ_PASSWORD:?`) — sin defaults debiles
+- **Redis 7** con maxmemory 256mb + eviction LRU + password obligatoria
+- **RabbitMQ 3** con healthcheck, user/password obligatorios y volumen persistente
+- **App** con perfil `prod`, healthcheck, depends_on service_healthy, red bridge `payments-net`
+- **Passwords obligatorios** (`POSTGRES_PASSWORD:?`, `RABBITMQ_PASSWORD:?`, `REDIS_PASSWORD:?`) — sin defaults debiles
+
+### Perfil de produccion (`application-prod.yml`)
+
+El perfil `prod` activa las siguientes diferencias:
+- **TLS/SSL configurable** — activar con `SERVER_SSL_ENABLED=true` + keystore, o detras de reverse proxy (nginx/ALB)
+- **Flyway** `baseline-on-migrate: false` (DB limpia en prod)
+- **Logging** level WARN, `com.placetopay` a INFO
+- **Swagger UI** deshabilitado (seguridad)
+- **Actuator** restringido — solo `health` (sin detalles) e `info`
+- **PlacetoPay URLs** de produccion (`checkout.placetopay.ec`, `api.placetopay.com`)
+- **Secrets obligatorios** — `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` sin defaults
+- **SecurityConfig** protege `test.html`, Swagger, `/actuator/prometheus` y `/actuator/metrics` (requieren JWT)
+
+### TLS/HTTPS en produccion
+
+**Opcion A: Reverse proxy (recomendado)**
+```bash
+# nginx termina TLS, la app escucha HTTP en 8080
+SERVER_SSL_ENABLED=false
+# Configurar nginx con TLS 1.2/1.3 y proxy_pass a http://app:8080
+```
+
+**Opcion B: TLS directo en la app**
+```bash
+# Generar keystore PKCS12
+keytool -genkeypair -alias payments -keyalg RSA -keysize 2048 \
+  -validity 365 -storetype PKCS12 -keystore keystore.p12
+
+# Configurar env vars
+SERVER_SSL_ENABLED=true
+SSL_KEYSTORE_PATH=classpath:keystore.p12
+SSL_KEYSTORE_PASSWORD=your-keystore-password
+SERVER_PORT=8443
+```
 
 ### Dockerfile multi-stage
 - **Stage 1:** Maven build con dependency caching + layered jar extraction
@@ -206,9 +240,20 @@ Eventos publicados: `PaymentApproved`, `PaymentRejected`, `SubscriptionCreated`,
 
 ## Seguridad
 
-- Autenticacion JWT en todos los endpoints excepto webhook y actuator
-- Webhook valida signature PlacetoPay (sin JWT)
+- Autenticacion JWT en todos los endpoints excepto webhook, auth/login y actuator health
+- Endpoint `POST /api/v1/auth/login` emite JWT tokens (credenciales via env vars)
+- Webhook valida signature PlacetoPay (SHA-256 o SHA-1 legacy, sin JWT)
 - Secrets via variables de entorno — nunca en codigo
-- Rate limiting en webhook (Redis)
-- Audit log redacta `tranKey` y tokens sensibles
+- Rate limiting en webhook (Redis fixed-window, 429 Problem Details)
+- Audit log redacta `tranKey` y tokens sensibles antes de persistir
 - TLS 1.2+ requerido para comunicacion con PlacetoPay
+- Perfil `prod`: Swagger UI, test.html y actuator metrics protegidos con JWT
+- Perfil `prod`: `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` obligatorios (sin defaults)
+- Health indicator custom para PlacetoPay (`/actuator/health` incluye `placetopay`)
+
+## CI/CD
+
+Pipeline de GitHub Actions (`.github/workflows/ci-cd.yml`):
+1. **Verify** — `mvn clean verify` con JaCoCo coverage check (>= 80%)
+2. **Docker** — Build y push a GitHub Container Registry (rama `main` solo)
+3. **Security** — Trivy vulnerability scan (CRITICAL/HIGH) + SARIF upload
