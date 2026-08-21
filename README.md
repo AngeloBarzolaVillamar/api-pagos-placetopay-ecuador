@@ -60,6 +60,11 @@ com.placetopay.payments
 |--------|------|-------------|
 | `POST` | `/api/v1/payments/webhooks/placetopay` | Recibir notificaciones de PlacetoPay (sin JWT, validacion por signature) |
 
+### Authentication
+| Metodo | Path | Descripcion |
+|--------|------|-------------|
+| `POST` | `/api/v1/auth/login` | Autenticar y obtener JWT token (publico, sin JWT requerido) |
+
 ### Actuator
 | Metodo | Path | Descripcion |
 |--------|------|-------------|
@@ -153,6 +158,8 @@ Ver `.env.example` para la lista completa. Variables clave:
 | `PLACETOPAY_AUTOPAY_BASE_URL` | `https://api-test.placetopay.com` | URL base AutoPay API |
 | `PLACETOPAY_TIME_EXPIRATION` | `15` | Expiracion de sesion (minutos) |
 | `JWT_SECRET` | `change-me-in-production` | Secret JWT (cambiar en produccion) |
+| `AUTH_USERNAME` | — | Usuario para login (POST /api/v1/auth/login) |
+| `AUTH_PASSWORD` | — | Password para login (cambiar en produccion) |
 | `POSTGRES_URL` | `jdbc:postgresql://localhost:5432/placetopay` | URL JDBC PostgreSQL |
 | `POSTGRES_USER` | `placetopay` | Usuario PostgreSQL |
 | `POSTGRES_PASSWORD` | `placetopay` | Password PostgreSQL (obligatorio en prod) |
