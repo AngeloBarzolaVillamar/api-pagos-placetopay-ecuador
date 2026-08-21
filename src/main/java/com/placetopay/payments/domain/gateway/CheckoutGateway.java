@@ -21,7 +21,13 @@ public interface CheckoutGateway {
    * @param message human-readable status message
    */
   record CreateSessionResult(
-      Long requestId, String processUrl, String status, String reason, String message) {}
+      Long requestId,
+      String processUrl,
+      String status,
+      String reason,
+      String message,
+      String rawRequest,
+      String rawResponse) {}
 
   /**
    * Result of querying a session status from the checkout gateway.

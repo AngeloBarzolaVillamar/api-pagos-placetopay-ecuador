@@ -2,7 +2,7 @@ package com.placetopay.payments.infrastructure.ratelimit;
 
 import com.placetopay.payments.domain.gateway.RateLimiterPort;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -24,7 +24,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * <p>Can be disabled via {@code ratelimit.enabled=false}.
  */
 @AutoConfiguration
-@ConditionalOnBean(StringRedisTemplate.class)
+@ConditionalOnClass(StringRedisTemplate.class)
 @ConditionalOnProperty(name = "ratelimit.enabled", matchIfMissing = true)
 public class RateLimiterAutoConfiguration {
 

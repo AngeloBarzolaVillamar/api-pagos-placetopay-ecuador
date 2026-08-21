@@ -136,7 +136,9 @@ public class AuditInterceptor implements ClientHttpRequestInterceptor {
               endpoint,
               method,
               sanitizedRequestBody,
-              responseBody != null && !responseBody.isBlank() ? responseBody : null,
+              responseBody != null && !responseBody.isBlank()
+                  ? ensureJson(responseBody)
+                  : null,
               httpStatus,
               durationMs,
               correlationId,
@@ -154,10 +156,13 @@ public class AuditInterceptor implements ClientHttpRequestInterceptor {
   }
 
   /**
-   * Sanitizes the request body by redacting sensitive fields.
+   * Sanitizes the request body by redacting sensitive fields and ensuring valid JSON.
    *
    * <p>Replaces {@code tranKey} and subscription {@code token} values with {@code [REDACTED]}
    * to comply with R7 (no sensitive data in logs).
+   *
+   * <p>If the body is not valid JSON (e.g. plain text error messages), it is wrapped as a
+   * JSON string value to satisfy the JSONB column constraint in PostgreSQL.
    *
    * @param requestBody raw request body bytes
    * @return sanitized JSON string, or {@code null} if the body is empty
@@ -169,6 +174,27 @@ public class AuditInterceptor implements ClientHttpRequestInterceptor {
     String json = new String(requestBody, StandardCharsets.UTF_8);
     json = TRAN_KEY_PATTERN.matcher(json).replaceAll("\"tranKey\":\"[REDACTED]\"");
     json = TOKEN_VALUE_PATTERN.matcher(json).replaceAll("\"token\":\"[REDACTED]\"");
-    return json;
+    return ensureJson(json);
+  }
+
+  /**
+   * Ensures a string is valid JSON for persistence in a JSONB column.
+   *
+   * <p>If the string is valid JSON (object, array, or primitive), it is returned as-is.
+   * Otherwise, it is wrapped as a JSON string value (e.g. {@code "plain text"} becomes
+   * {@code "\"plain text\""}).
+   *
+   * @param value the string to validate
+   * @return a valid JSON string
+   */
+  private String ensureJson(String value) {
+    if (value == null || value.isBlank()) {
+      return null;
+    }
+    String trimmed = value.trim();
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      return value;
+    }
+    return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
   }
 }

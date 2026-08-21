@@ -4,225 +4,113 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PlacetoPay Payments — Test Page</title>
-    <style>
-        :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --border: #334155;
-            --text: #e2e8f0;
-            --muted: #94a3b8;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --success: #22c55e;
-            --error: #ef4444;
-            --warn: #f59e0b;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            padding: 2rem;
-            line-height: 1.6;
-        }
-        h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
-        h2 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--accent); }
-        .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.25rem;
-            margin-bottom: 1.25rem;
-        }
-        label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
-        input, textarea, select {
-            width: 100%;
-            padding: 0.5rem 0.75rem;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            color: var(--text);
-            font-size: 0.85rem;
-            font-family: inherit;
-        }
-        input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-        .row { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
-        .row > div { flex: 1; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
-        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
-        button {
-            padding: 0.5rem 1.25rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: background 0.2s;
-        }
-        button:hover { background: var(--accent-hover); }
-        button:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-warn { background: var(--warn); }
-        .btn-warn:hover { background: #d97706; }
-        .btn-error { background: var(--error); }
-        .btn-error:hover { background: #dc2626; }
-        .response {
-            margin-top: 0.75rem;
-            padding: 0.75rem;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8rem;
-            white-space: pre-wrap;
-            word-break: break-all;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-        .status-badge {
-            display: inline-block;
-            padding: 0.15rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-        .status-2xx { background: rgba(34,197,94,0.2); color: var(--success); }
-        .status-4xx { background: rgba(239,68,68,0.2); color: var(--error); }
-        .status-5xx { background: rgba(245,158,11,0.2); color: var(--warn); }
-        .token-section { margin-bottom: 1.5rem; }
-        .token-hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
-        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
-        .tab {
-            padding: 0.4rem 0.9rem;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            color: var(--muted);
-        }
-        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .ref-link { color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 0.8rem; }
-    </style>
+    <link rel="stylesheet" href="/css/test.css">
 </head>
 <body>
     <h1>PlacetoPay Payments — Test Page</h1>
-    <p class="subtitle">Sprint 3 — Pago Simple + Webhook + Idempotencia</p>
+    <p class="subtitle">All endpoints — Sessions, Transactions, Webhook, AutoPay, Collect, Tokens</p>
 
     <!-- JWT Token -->
     <div class="card token-section">
-        <h2>1. JWT Token</h2>
-        <label for="jwtToken">Bearer Token (required for session endpoints)</label>
+        <h2>JWT Token</h2>
+        <label for="jwtToken">Bearer Token (required for authenticated endpoints)</label>
         <textarea id="jwtToken" rows="2" placeholder="Paste your JWT token here..."></textarea>
-        <p class="token-hint">The webhook endpoint is public — no token needed for section 5.</p>
+        <p class="token-hint">The webhook endpoint is public — no token needed.</p>
+        <div class="grid-2" style="margin-top:0.75rem;">
+            <div><label>Username</label><input id="login-username" type="text" value="" placeholder="merchant-admin" /></div>
+            <div><label>Password</label><input id="login-password" type="password" value="" placeholder="password" /></div>
+        </div>
+        <button onclick="login()" style="margin-top:0.5rem;">Login & Get Token</button>
+        <div id="login-response" class="response" style="display:none;"></div>
     </div>
 
     <!-- Tabs -->
     <div class="tabs">
-        <div class="tab active" onclick="showTab('create')">Create Session</div>
-        <div class="tab" onclick="showTab('get')">Get Session</div>
-        <div class="tab" onclick="showTab('cancel')">Cancel Session</div>
-        <div class="tab" onclick="showTab('webhook')">Simulate Webhook</div>
+        <div class="tab active" data-tab="sessions">Sessions</div>
+        <div class="tab" data-tab="transactions">Transactions</div>
+        <div class="tab" data-tab="webhook">Webhook</div>
+        <div class="tab" data-tab="autopays">AutoPay</div>
+        <div class="tab" data-tab="collect">Collect</div>
+        <div class="tab" data-tab="tokens">Tokens</div>
     </div>
 
-    <!-- Create Session -->
-    <div id="tab-create" class="tab-content active">
+    <!-- ═══ Sessions ═══ -->
+    <div id="tab-sessions" class="tab-content active">
+        <!-- Create Session -->
         <div class="card">
             <h2>POST /api/v1/payments/sessions</h2>
             <div class="grid-2">
-                <div>
-                    <label>reference *</label>
-                    <input id="create-reference" type="text" value="TEST-REF-001" />
-                </div>
-                <div>
-                    <label>currency *</label>
-                    <input id="create-currency" type="text" value="USD" maxlength="3" />
-                </div>
+                <div><label>reference *</label><input id="create-reference" type="text" value="TEST-REF-001" /></div>
+                <div><label>currency *</label><input id="create-currency" type="text" value="USD" maxlength="3" /></div>
             </div>
             <div class="grid-2">
-                <div>
-                    <label>amount *</label>
-                    <input id="create-amount" type="number" step="0.01" value="100.00" />
-                </div>
-                <div>
-                    <label>locale</label>
-                    <input id="create-locale" type="text" value="es_EC" />
-                </div>
+                <div><label>amount *</label><input id="create-amount" type="number" step="0.01" value="100.00" /></div>
+                <div><label>locale</label><input id="create-locale" type="text" value="es_EC" /></div>
             </div>
-            <div style="margin-bottom: 0.75rem;">
-                <label>description</label>
-                <input id="create-description" type="text" value="Test payment session" />
+            <div style="margin-bottom:0.75rem;"><label>description</label><input id="create-description" type="text" value="Test payment session" /></div>
+            <div class="grid-2">
+                <div><label>returnUrl *</label><input id="create-returnUrl" type="text" value="https://example.com/return" /></div>
+                <div><label>cancelUrl</label><input id="create-cancelUrl" type="text" value="https://example.com/cancel" /></div>
             </div>
             <div class="grid-2">
-                <div>
-                    <label>returnUrl *</label>
-                    <input id="create-returnUrl" type="text" value="https://example.com/return" />
-                </div>
-                <div>
-                    <label>cancelUrl</label>
-                    <input id="create-cancelUrl" type="text" value="https://example.com/cancel" />
-                </div>
-            </div>
-            <div class="grid-2">
-                <div>
-                    <label>ipAddress *</label>
-                    <input id="create-ipAddress" type="text" value="127.0.0.1" />
-                </div>
-                <div>
-                    <label>userAgent *</label>
-                    <input id="create-userAgent" type="text" value="Mozilla/5.0 TestPage" />
-                </div>
+                <div><label>ipAddress *</label><input id="create-ipAddress" type="text" value="127.0.0.1" /></div>
+                <div><label>userAgent *</label><input id="create-userAgent" type="text" value="Mozilla/5.0 TestPage" /></div>
             </div>
             <button onclick="createSession()">Create Session</button>
             <div id="create-response" class="response" style="display:none;"></div>
         </div>
-    </div>
 
-    <!-- Get Session -->
-    <div id="tab-get" class="tab-content">
+        <!-- Get Session -->
         <div class="card">
             <h2>GET /api/v1/payments/sessions/{reference}</h2>
-            <div style="margin-bottom: 0.75rem;">
-                <label>reference *</label>
-                <input id="get-reference" type="text" placeholder="TEST-REF-001" />
-            </div>
+            <div style="margin-bottom:0.75rem;"><label>reference *</label><input id="get-reference" type="text" placeholder="TEST-REF-001" /></div>
             <button onclick="getSession()">Get Session</button>
             <div id="get-response" class="response" style="display:none;"></div>
         </div>
-    </div>
 
-    <!-- Cancel Session -->
-    <div id="tab-cancel" class="tab-content">
+        <!-- Cancel Session -->
         <div class="card">
             <h2>POST /api/v1/payments/sessions/{reference}/cancel</h2>
-            <div style="margin-bottom: 0.75rem;">
-                <label>reference *</label>
-                <input id="cancel-reference" type="text" placeholder="TEST-REF-001" />
-            </div>
+            <div style="margin-bottom:0.75rem;"><label>reference *</label><input id="cancel-reference" type="text" placeholder="TEST-REF-001" /></div>
             <button onclick="cancelSession()" class="btn-warn">Cancel Session</button>
             <div id="cancel-response" class="response" style="display:none;"></div>
         </div>
     </div>
 
-    <!-- Simulate Webhook -->
+    <!-- ═══ Transactions ═══ -->
+    <div id="tab-transactions" class="tab-content">
+        <div class="card">
+            <h2>POST /api/v1/payments/transactions/{internalReference}/{action}</h2>
+            <div class="grid-2">
+                <div><label>internalReference *</label><input id="tx-internalReference" type="number" placeholder="123456" /></div>
+                <div>
+                    <label>action *</label>
+                    <select id="tx-action">
+                        <option value="reverse">reverse</option>
+                        <option value="checkout">checkout</option>
+                        <option value="reauthorization">reauthorization</option>
+                        <option value="confirm">confirm</option>
+                        <option value="cancel">cancel</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div><label>amount.currency (checkout/reauthorization only)</label><input id="tx-currency" type="text" value="USD" maxlength="3" /></div>
+                <div><label>amount.total (checkout/reauthorization only)</label><input id="tx-amount" type="number" step="0.01" value="100.00" /></div>
+            </div>
+            <button onclick="performTransactionAction()">Perform Action</button>
+            <div id="tx-response" class="response" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- ═══ Webhook ═══ -->
     <div id="tab-webhook" class="tab-content">
         <div class="card">
             <h2>POST /api/v1/payments/webhooks/placetopay</h2>
-            <p class="subtitle" style="margin-bottom:0.75rem;">Public endpoint — no JWT required. Simulates a PlacetoPay notification.</p>
+            <p class="subtitle" style="margin-bottom:0.75rem;">Public endpoint — no JWT required.</p>
             <div class="grid-2">
-                <div>
-                    <label>requestId</label>
-                    <input id="webhook-requestId" type="number" placeholder="123456" />
-                </div>
-                <div>
-                    <label>reference</label>
-                    <input id="webhook-reference" type="text" placeholder="TEST-REF-001" />
-                </div>
+                <div><label>requestId</label><input id="webhook-requestId" type="number" placeholder="123456" /></div>
+                <div><label>reference</label><input id="webhook-reference" type="text" placeholder="TEST-REF-001" /></div>
             </div>
             <div class="grid-3">
                 <div>
@@ -234,161 +122,177 @@
                         <option value="FAILED">FAILED</option>
                     </select>
                 </div>
-                <div>
-                    <label>status.reason</label>
-                    <input id="webhook-reason" type="text" value="00" />
-                </div>
-                <div>
-                    <label>status.message</label>
-                    <input id="webhook-message" type="text" value="Transaction approved" />
-                </div>
+                <div><label>status.reason</label><input id="webhook-reason" type="text" value="00" /></div>
+                <div><label>status.message</label><input id="webhook-message" type="text" value="Transaction approved" /></div>
             </div>
-            <div style="margin-bottom: 0.75rem;">
-                <label>status.date (ISO 8601)</label>
-                <input id="webhook-date" type="text" placeholder="2026-08-19T12:00:00-05:00" />
-            </div>
-            <div style="margin-bottom: 0.75rem;">
-                <label>signature</label>
-                <input id="webhook-signature" type="text" placeholder="Leave empty to test invalid signature" />
-            </div>
+            <div style="margin-bottom:0.75rem;"><label>status.date (ISO 8601)</label><input id="webhook-date" type="text" placeholder="2026-08-19T12:00:00-05:00" /></div>
+            <div style="margin-bottom:0.75rem;"><label>signature</label><input id="webhook-signature" type="text" placeholder="Leave empty to test invalid signature" /></div>
             <button onclick="simulateWebhook()">Send Webhook</button>
             <div id="webhook-response" class="response" style="display:none;"></div>
         </div>
     </div>
 
-    <script>
-        const API_BASE = '/api/v1/payments';
+    <!-- ═══ AutoPay ═══ -->
+    <div id="tab-autopays" class="tab-content">
+        <!-- Create Autopay Session -->
+        <div class="card">
+            <h2>POST /api/v1/payments/autopays/sessions</h2>
+            <div class="grid-2">
+                <div><label>reference *</label><input id="autopay-reference" type="text" value="AUTOPAY-001" /></div>
+                <div><label>action *</label>
+                    <select id="autopay-action">
+                        <option value="CREATE">CREATE</option>
+                        <option value="EDIT">EDIT</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div><label>currency *</label><input id="autopay-currency" type="text" value="USD" maxlength="3" /></div>
+                <div><label>amount *</label><input id="autopay-amount" type="number" step="0.01" value="50.00" /></div>
+            </div>
+            <div style="margin-bottom:0.75rem;"><label>description</label><input id="autopay-description" type="text" value="Monthly subscription" /></div>
+            <div class="grid-2">
+                <div><label>dueDay (1-31)</label><input id="autopay-dueDay" type="number" min="1" max="31" placeholder="15" /></div>
+                <div><label>locale</label><input id="autopay-locale" type="text" value="es_EC" /></div>
+            </div>
 
-        function showTab(name) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + name).classList.add('active');
-            event.target.classList.add('active');
-        }
+            <div class="collapsible-header" onclick="toggleCollapsible(this)"><h2 style="margin:0;">Recurring Config *</h2></div>
+            <div class="collapsible-content">
+                <div class="grid-2">
+                    <div><label>type *</label>
+                        <select id="autopay-recurring-type">
+                            <option value="FIXED">FIXED</option>
+                            <option value="TOTAL_BALANCE">TOTAL_BALANCE</option>
+                            <option value="MINIMUM_BALANCE">MINIMUM_BALANCE</option>
+                        </select>
+                    </div>
+                    <div><label>periodicity *</label>
+                        <select id="autopay-recurring-periodicity">
+                            <option value="D">D (Daily)</option>
+                            <option value="W">W (Weekly)</option>
+                            <option value="M" selected>M (Monthly)</option>
+                            <option value="Y">Y (Yearly)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div><label>interval *</label><input id="autopay-recurring-interval" type="number" value="1" min="1" /></div>
+                    <div><label>maxPeriods</label><input id="autopay-recurring-maxPeriods" type="number" placeholder="12" /></div>
+                </div>
+                <div class="grid-2">
+                    <div><label>startDate *</label><input id="autopay-recurring-startDate" type="date" /></div>
+                    <div><label>nextPayment</label><input id="autopay-recurring-nextPayment" type="date" /></div>
+                </div>
+                <div class="grid-2">
+                    <div><label>dueDate</label><input id="autopay-recurring-dueDate" type="date" /></div>
+                    <div><label>notificationUrl</label><input id="autopay-recurring-notificationUrl" type="text" placeholder="https://example.com/notifications" /></div>
+                </div>
+            </div>
 
-        function getToken() {
-            return document.getElementById('jwtToken').value.trim();
-        }
+            <div class="grid-2" style="margin-top:0.75rem;">
+                <div><label>returnUrl *</label><input id="autopay-returnUrl" type="text" value="https://example.com/return" /></div>
+                <div><label>cancelUrl</label><input id="autopay-cancelUrl" type="text" value="https://example.com/cancel" /></div>
+            </div>
+            <div class="grid-2">
+                <div><label>ipAddress *</label><input id="autopay-ipAddress" type="text" value="127.0.0.1" /></div>
+                <div><label>userAgent *</label><input id="autopay-userAgent" type="text" value="Mozilla/5.0 TestPage" /></div>
+            </div>
+            <button onclick="createAutopaySession()">Create Autopay Session</button>
+            <div id="autopay-create-response" class="response" style="display:none;"></div>
+        </div>
 
-        function authHeaders() {
-            const token = getToken();
-            if (!token) {
-                alert('Please enter a JWT token first.');
-                return null;
-            }
-            return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
-        }
+        <!-- Get Autopay -->
+        <div class="card">
+            <h2>GET /api/v1/payments/autopays/{reference}</h2>
+            <div style="margin-bottom:0.75rem;"><label>reference *</label><input id="autopay-get-reference" type="text" placeholder="AUTOPAY-001" /></div>
+            <button onclick="getAutopay()">Get Autopay</button>
+            <div id="autopay-get-response" class="response" style="display:none;"></div>
+        </div>
 
-        function displayResponse(elementId, status, body) {
-            const el = document.getElementById(elementId);
-            const cls = status >= 200 && status < 300 ? 'status-2xx'
-                      : status >= 400 && status < 500 ? 'status-4xx'
-                      : 'status-5xx';
-            let formatted;
-            try {
-                formatted = JSON.stringify(JSON.parse(body), null, 2);
-            } catch {
-                formatted = body;
-            }
-            el.innerHTML = `<span class="status-badge ${cls}">HTTP ${status}</span>\n${formatted}`;
-            el.style.display = 'block';
-        }
+        <!-- List Autopays -->
+        <div class="card">
+            <h2>GET /api/v1/payments/autopays</h2>
+            <div class="grid-2">
+                <div><label>status filter</label><input id="autopay-filter-status" type="text" placeholder="PENDING" /></div>
+                <div><label>reference filter (partial)</label><input id="autopay-filter-reference" type="text" placeholder="AUTOPAY" /></div>
+            </div>
+            <div class="grid-2">
+                <div><label>dateFrom (YYYY-MM-DD)</label><input id="autopay-filter-dateFrom" type="date" /></div>
+                <div><label>dateTo (YYYY-MM-DD)</label><input id="autopay-filter-dateTo" type="date" /></div>
+            </div>
+            <div class="grid-2">
+                <div><label>page</label><input id="autopay-filter-page" type="number" value="0" min="0" /></div>
+                <div><label>size</label><input id="autopay-filter-size" type="number" value="20" min="1" max="100" /></div>
+            </div>
+            <button onclick="listAutopays()">List Autopays</button>
+            <div id="autopay-list-response" class="response" style="display:none;"></div>
+        </div>
 
-        async function createSession() {
-            const headers = authHeaders();
-            if (!headers) return;
-            const body = {
-                reference: document.getElementById('create-reference').value,
-                currency: document.getElementById('create-currency').value,
-                amount: parseFloat(document.getElementById('create-amount').value),
-                description: document.getElementById('create-description').value,
-                returnUrl: document.getElementById('create-returnUrl').value,
-                cancelUrl: document.getElementById('create-cancelUrl').value || undefined,
-                ipAddress: document.getElementById('create-ipAddress').value,
-                userAgent: document.getElementById('create-userAgent').value,
-                locale: document.getElementById('create-locale').value || undefined
-            };
-            try {
-                const res = await fetch(API_BASE + '/sessions', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify(body)
-                });
-                const text = await res.text();
-                displayResponse('create-response', res.status, text);
-                if (res.ok) {
-                    const data = JSON.parse(text);
-                    document.getElementById('get-reference').value = data.reference;
-                    document.getElementById('cancel-reference').value = data.reference;
-                    document.getElementById('webhook-reference').value = data.reference;
-                    if (data.requestId) {
-                        document.getElementById('webhook-requestId').value = data.requestId;
-                    }
-                }
-            } catch (err) {
-                displayResponse('create-response', 0, 'Network error: ' + err.message);
-            }
-        }
+        <!-- Cancel Autopay -->
+        <div class="card">
+            <h2>POST /api/v1/payments/autopays/{reference}/cancel</h2>
+            <div style="margin-bottom:0.75rem;"><label>reference *</label><input id="autopay-cancel-reference" type="text" placeholder="AUTOPAY-001" /></div>
+            <button onclick="cancelAutopay()" class="btn-warn">Cancel Autopay</button>
+            <div id="autopay-cancel-response" class="response" style="display:none;"></div>
+        </div>
+    </div>
 
-        async function getSession() {
-            const headers = authHeaders();
-            if (!headers) return;
-            const reference = document.getElementById('get-reference').value.trim();
-            if (!reference) { alert('Enter a reference'); return; }
-            try {
-                const res = await fetch(`${API_BASE}/sessions/${encodeURIComponent(reference)}`, {
-                    method: 'GET',
-                    headers
-                });
-                const text = await res.text();
-                displayResponse('get-response', res.status, text);
-            } catch (err) {
-                displayResponse('get-response', 0, 'Network error: ' + err.message);
-            }
-        }
+    <!-- ═══ Collect ═══ -->
+    <div id="tab-collect" class="tab-content">
+        <div class="card">
+            <h2>POST /api/v1/payments/collect</h2>
+            <p class="subtitle" style="margin-bottom:0.75rem;">Charge a tokenized payment method (subscription token) without user interaction.</p>
+            <div class="grid-2">
+                <div><label>token *</label><input id="collect-token" type="text" placeholder="subscription-token-uuid" /></div>
+                <div><label>reference *</label><input id="collect-reference" type="text" value="COLLECT-001" /></div>
+            </div>
+            <div class="grid-2">
+                <div><label>currency *</label><input id="collect-currency" type="text" value="USD" maxlength="3" /></div>
+                <div><label>amount *</label><input id="collect-amount" type="number" step="0.01" value="25.00" /></div>
+            </div>
+            <div style="margin-bottom:0.75rem;"><label>description</label><input id="collect-description" type="text" value="Token charge" /></div>
 
-        async function cancelSession() {
-            const headers = authHeaders();
-            if (!headers) return;
-            const reference = document.getElementById('cancel-reference').value.trim();
-            if (!reference) { alert('Enter a reference'); return; }
-            try {
-                const res = await fetch(`${API_BASE}/sessions/${encodeURIComponent(reference)}/cancel`, {
-                    method: 'POST',
-                    headers
-                });
-                const text = await res.text();
-                displayResponse('cancel-response', res.status, text);
-            } catch (err) {
-                displayResponse('cancel-response', 0, 'Network error: ' + err.message);
-            }
-        }
+            <div class="collapsible-header" onclick="toggleCollapsible(this)"><h2 style="margin:0;">Payer Info (optional)</h2></div>
+            <div class="collapsible-content">
+                <div class="grid-2">
+                    <div><label>payerName</label><input id="collect-payerName" type="text" placeholder="John" /></div>
+                    <div><label>payerSurname</label><input id="collect-payerSurname" type="text" placeholder="Doe" /></div>
+                </div>
+                <div class="grid-2">
+                    <div><label>payerEmail</label><input id="collect-payerEmail" type="email" placeholder="john@example.com" /></div>
+                    <div><label>payerMobile</label><input id="collect-payerMobile" type="text" placeholder="+593999999999" /></div>
+                </div>
+                <div class="grid-2">
+                    <div><label>payerDocument</label><input id="collect-payerDocument" type="text" placeholder="1712345678" /></div>
+                    <div><label>payerDocumentType</label><input id="collect-payerDocumentType" type="text" placeholder="CI" /></div>
+                </div>
+            </div>
 
-        async function simulateWebhook() {
-            const requestId = parseInt(document.getElementById('webhook-requestId').value);
-            const body = {
-                status: {
-                    status: document.getElementById('webhook-status').value,
-                    reason: document.getElementById('webhook-reason').value,
-                    message: document.getElementById('webhook-message').value,
-                    date: document.getElementById('webhook-date').value || new Date().toISOString()
-                },
-                requestId: isNaN(requestId) ? null : requestId,
-                reference: document.getElementById('webhook-reference').value,
-                signature: document.getElementById('webhook-signature').value || undefined
-            };
-            try {
-                const res = await fetch(`${API_BASE}/webhooks/placetopay`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                });
-                const text = await res.text();
-                displayResponse('webhook-response', res.status, text);
-            } catch (err) {
-                displayResponse('webhook-response', 0, 'Network error: ' + err.message);
-            }
-        }
-    </script>
+            <div class="grid-2" style="margin-top:0.75rem;">
+                <div><label>expiration (ISO 8601)</label><input id="collect-expiration" type="text" placeholder="2026-12-31T23:59:59-05:00" /></div>
+                <div><label>returnUrl</label><input id="collect-returnUrl" type="text" placeholder="https://example.com/return" /></div>
+            </div>
+            <div class="grid-2">
+                <div><label>ipAddress *</label><input id="collect-ipAddress" type="text" value="127.0.0.1" /></div>
+                <div><label>userAgent *</label><input id="collect-userAgent" type="text" value="Mozilla/5.0 TestPage" /></div>
+            </div>
+            <div style="margin-bottom:0.75rem;"><label>locale</label><input id="collect-locale" type="text" value="es_EC" /></div>
+            <button onclick="collectWithToken()" class="btn-success">Collect with Token</button>
+            <div id="collect-response" class="response" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- ═══ Tokens ═══ -->
+    <div id="tab-tokens" class="tab-content">
+        <div class="card">
+            <h2>POST /api/v1/payments/tokens/{token}/invalidate</h2>
+            <p class="subtitle" style="margin-bottom:0.75rem;">Invalidates a subscription token so it can no longer be used for charges.</p>
+            <div style="margin-bottom:0.75rem;"><label>token *</label><input id="invalidate-token" type="text" placeholder="subscription-token-uuid" /></div>
+            <button onclick="invalidateToken()" class="btn-error">Invalidate Token</button>
+            <div id="invalidate-response" class="response" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script src="/js/test.js"></script>
 </body>
 </html>

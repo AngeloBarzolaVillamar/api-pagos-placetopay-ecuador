@@ -119,6 +119,7 @@ public class CreatePaymentSessionUseCase {
 
       session = session.withPlacetoPayResponse(gatewayResult.requestId(), gatewayResult.processUrl());
       session = sessionPort.save(session);
+      sessionPort.updateRawData(session.id(), gatewayResult.rawRequest(), gatewayResult.rawResponse());
 
       log.info(
           "Payment session created: id={}, reference={}, requestId={}",

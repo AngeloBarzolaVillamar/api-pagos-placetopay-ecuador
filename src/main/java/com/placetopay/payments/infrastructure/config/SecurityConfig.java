@@ -49,6 +49,10 @@ public class SecurityConfig {
                         "/actuator/prometheus",
                         "/actuator/metrics",
                         "/test.html",
+                        "/css/**",
+                        "/js/**",
+                        "/favicon.ico",
+                        "/api/v1/auth/**",
                         "/api/v1/payments/webhooks/**")
                     .permitAll()
                     .anyRequest()

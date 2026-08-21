@@ -7,6 +7,7 @@ import com.placetopay.payments.application.AutopaySessionException;
 import com.placetopay.payments.application.CollectWithTokenException;
 import com.placetopay.payments.application.DuplicateSessionException;
 import com.placetopay.payments.application.InvalidateTokenException;
+import com.placetopay.payments.application.InvalidCredentialsException;
 import com.placetopay.payments.application.InvalidSignatureException;
 import com.placetopay.payments.application.RateLimitExceededException;
 import com.placetopay.payments.application.SessionCancellationException;
@@ -404,6 +405,37 @@ public class GlobalExceptionHandler {
 
     problem.setTitle("Bad Request");
     problem.setType(URI.create("https://placetopay.ec/errors/malformed-json"));
+    problem.setInstance(URI.create(request.getRequestURI()));
+
+    return problem;
+  }
+
+  @ExceptionHandler(InvalidCredentialsException.class)
+  public ProblemDetail handleInvalidCredentials(
+      InvalidCredentialsException ex, HttpServletRequest request) {
+
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+
+    problem.setTitle("Unauthorized");
+    problem.setType(URI.create("https://placetopay.ec/errors/invalid-credentials"));
+    problem.setInstance(URI.create(request.getRequestURI()));
+
+    return problem;
+  }
+
+  @ExceptionHandler(IllegalStateException.class)
+  public ProblemDetail handleIllegalState(
+      IllegalStateException ex, HttpServletRequest request) {
+
+    log.error("Illegal state on {}: {}", request.getRequestURI(), ex.getMessage());
+
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+
+    problem.setTitle("Internal Server Error");
+    problem.setType(URI.create("https://placetopay.ec/errors/internal-error"));
     problem.setInstance(URI.create(request.getRequestURI()));
 
     return problem;

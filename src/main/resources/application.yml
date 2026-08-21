@@ -120,6 +120,10 @@ jwt:
   secret: ${JWT_SECRET:change-me-in-production}
   expiration: 86400000
 
+auth:
+  username: ${AUTH_USERNAME:}
+  password: ${AUTH_PASSWORD:}
+
 ratelimit:
   max-requests: ${RATE_LIMIT_MAX_REQUESTS:10}
   window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}

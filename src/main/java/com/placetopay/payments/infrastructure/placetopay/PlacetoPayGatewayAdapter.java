@@ -76,12 +76,17 @@ public class PlacetoPayGatewayAdapter implements CheckoutGateway {
 
     CreateSessionResponse response = client.createSession(request);
 
+    String rawRequest = serializeToJson(request);
+    String rawResponse = serializeToJson(response);
+
     return new CreateSessionResult(
         response.requestId(),
         response.processUrl(),
         response.status() != null ? response.status().status() : null,
         response.status() != null ? response.status().reason() : null,
-        response.status() != null ? response.status().message() : null);
+        response.status() != null ? response.status().message() : null,
+        rawRequest,
+        rawResponse);
   }
 
   @Override

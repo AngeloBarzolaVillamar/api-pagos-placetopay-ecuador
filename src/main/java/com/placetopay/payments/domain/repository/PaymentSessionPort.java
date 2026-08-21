@@ -4,6 +4,7 @@ import com.placetopay.payments.domain.model.PaymentSession;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Domain port for payment session persistence.
@@ -20,6 +21,18 @@ public interface PaymentSessionPort {
    * @return the persisted session with any generated values
    */
   PaymentSession save(PaymentSession session);
+
+  /**
+   * Updates the raw request and response audit data for a persisted session.
+   *
+   * <p>Called after {@link #save} to store the exact JSON sent to and received
+   * from PlacetoPay, enabling full audit traceability.
+   *
+   * @param id the session UUID
+   * @param rawRequest raw JSON request sent to PlacetoPay
+   * @param rawResponse raw JSON response received from PlacetoPay
+   */
+  void updateRawData(UUID id, String rawRequest, String rawResponse);
 
   /**
    * Finds a session by its merchant reference.

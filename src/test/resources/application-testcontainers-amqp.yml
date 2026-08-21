@@ -25,3 +25,7 @@ ratelimit:
   max-requests: 3
   window-seconds: 60
   enabled: true
+
+auth:
+  username: test-merchant
+  password: test-pass-123

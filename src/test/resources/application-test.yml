@@ -11,3 +11,7 @@ events:
 
 ratelimit:
   enabled: false
+
+auth:
+  username: test-merchant
+  password: test-pass-123

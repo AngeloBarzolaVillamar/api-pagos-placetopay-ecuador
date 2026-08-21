@@ -2,7 +2,7 @@ package com.placetopay.payments.infrastructure.idempotency;
 
 import com.placetopay.payments.domain.gateway.IdempotencyPort;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -21,7 +21,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * implementation (e.g. {@code InMemoryIdempotencyAdapter}) provides the bean.
  */
 @AutoConfiguration
-@ConditionalOnBean(StringRedisTemplate.class)
+@ConditionalOnClass(StringRedisTemplate.class)
 public class IdempotencyAutoConfiguration {
 
   @Bean

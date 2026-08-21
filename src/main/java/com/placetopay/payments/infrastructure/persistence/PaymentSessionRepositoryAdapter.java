@@ -6,6 +6,7 @@ import com.placetopay.payments.domain.repository.PaymentSessionPort;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,6 +31,18 @@ public class PaymentSessionRepositoryAdapter implements PaymentSessionPort {
     PaymentSessionEntity entity = mapper.toEntity(session);
     PaymentSessionEntity saved = repository.save(entity);
     return mapper.toDomain(saved);
+  }
+
+  @Override
+  public void updateRawData(UUID id, String rawRequest, String rawResponse) {
+    repository
+        .findById(id)
+        .ifPresent(
+            entity -> {
+              entity.setRawRequest(rawRequest != null ? rawRequest : "{}");
+              entity.setRawResponse(rawResponse);
+              repository.save(entity);
+            });
   }
 
   @Override
