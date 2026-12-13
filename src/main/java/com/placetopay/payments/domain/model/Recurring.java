@@ -17,10 +17,7 @@ import java.util.Objects;
  * @see <a href="https://docs.placetopay.dev/en/checkout/api/reference/session#create-a-session">PlacetoPay Create Session</a>
  */
 public record Recurring(
-    String periodicity,
-    Integer interval,
-    Integer maxPeriods,
-    LocalDate dueDate) {
+    String periodicity, Integer interval, Integer maxPeriods, LocalDate dueDate) {
 
   /**
    * Compact constructor with validation.

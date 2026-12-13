@@ -89,13 +89,15 @@ public class TransactionActionController {
           @NotNull
           Long internalReference,
       @Parameter(
-              description = "Action to perform: reverse, checkout, reauthorization, confirm, cancel",
+              description =
+                  "Action to perform: reverse, checkout, reauthorization, confirm, cancel",
               required = true)
           @PathVariable
           @NotBlank
           @Pattern(
               regexp = "reverse|checkout|reauthorization|confirm|cancel",
-              message = "Action must be one of: reverse, checkout, reauthorization, confirm, cancel")
+              message =
+                  "Action must be one of: reverse, checkout, reauthorization, confirm, cancel")
           String action,
       @Valid @RequestBody(required = false) TransactionActionApiRequest request) {
 

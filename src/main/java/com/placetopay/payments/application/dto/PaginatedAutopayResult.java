@@ -12,8 +12,4 @@ import java.util.List;
  * @param totalPages    total number of pages
  */
 public record PaginatedAutopayResult(
-    List<AutopaySummaryResult> content,
-    int page,
-    int size,
-    long totalElements,
-    int totalPages) {}
+    List<AutopaySummaryResult> content, int page, int size, long totalElements, int totalPages) {}

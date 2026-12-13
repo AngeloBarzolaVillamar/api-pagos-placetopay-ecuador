@@ -122,7 +122,8 @@ public class AutopayQueryController {
       @Parameter(description = "Filter by status (e.g. PENDING, APPROVED)")
           @RequestParam(required = false)
           String status,
-      @Parameter(description = "Filter by reference (partial match)") @RequestParam(required = false)
+      @Parameter(description = "Filter by reference (partial match)")
+          @RequestParam(required = false)
           String reference,
       @Parameter(description = "Filter by creation date from (inclusive, YYYY-MM-DD)")
           @RequestParam(required = false)
@@ -130,9 +131,11 @@ public class AutopayQueryController {
       @Parameter(description = "Filter by creation date to (inclusive, YYYY-MM-DD)")
           @RequestParam(required = false)
           LocalDate dateTo,
-      @Parameter(description = "Page number (0-based)", example = "0") @RequestParam(defaultValue = "0")
+      @Parameter(description = "Page number (0-based)", example = "0")
+          @RequestParam(defaultValue = "0")
           int page,
-      @Parameter(description = "Page size (max 100)", example = "20") @RequestParam(defaultValue = "20")
+      @Parameter(description = "Page size (max 100)", example = "20")
+          @RequestParam(defaultValue = "20")
           int size) {
 
     page = Math.max(page, 0);

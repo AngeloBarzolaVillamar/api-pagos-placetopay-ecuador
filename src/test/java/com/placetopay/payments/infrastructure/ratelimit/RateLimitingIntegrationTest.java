@@ -101,18 +101,18 @@ class RateLimitingIntegrationTest {
   private String buildWebhookPayload(long requestId, String reference, String status, String date) {
     String signature = computeSignature(requestId, status, date);
     return """
-        {
-          "status": {
-            "status": "%s",
-            "reason": "00",
-            "message": "Approved",
-            "date": "%s"
-          },
-          "requestId": %d,
-          "reference": "%s",
-          "signature": "%s"
-        }
-        """
+           {
+             "status": {
+               "status": "%s",
+               "reason": "00",
+               "message": "Approved",
+               "date": "%s"
+             },
+             "requestId": %d,
+             "reference": "%s",
+             "signature": "%s"
+           }
+           """
         .formatted(status, date, requestId, reference, signature);
   }
 
@@ -203,9 +203,7 @@ class RateLimitingIntegrationTest {
     // It will get 401 (no JWT) or 400 (bad request), but never 429
     mockMvc
         .perform(
-            post("/api/v1/payments/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"))
+            post("/api/v1/payments/sessions").contentType(MediaType.APPLICATION_JSON).content("{}"))
         .andExpect(status().isUnauthorized());
   }
 

@@ -17,13 +17,13 @@ public interface RateLimiterPort {
   /**
    * Attempts to consume one unit from the rate limit bucket for the given key.
    *
- * <p>Implements fixed-window counter semantics: increments a counter for the current
- * window and returns {@code true} if the counter is within the allowed limit.
- *
- * @param key the rate limit key (typically endpoint + client IP + window)
- * @param maxRequests maximum requests allowed in the window
- * @param window the time window duration
- * @return {@code true} if the request is allowed, {@code false} if rate limit exceeded
- */
+   * <p>Implements fixed-window counter semantics: increments a counter for the current
+   * window and returns {@code true} if the counter is within the allowed limit.
+   *
+   * @param key the rate limit key (typically endpoint + client IP + window)
+   * @param maxRequests maximum requests allowed in the window
+   * @param window the time window duration
+   * @return {@code true} if the request is allowed, {@code false} if rate limit exceeded
+   */
   boolean tryConsume(String key, int maxRequests, Duration window);
 }

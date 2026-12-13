@@ -74,7 +74,9 @@ public class InvalidateTokenController {
   })
   public ResponseEntity<InvalidateTokenResponse> invalidateToken(
       @Parameter(description = "The subscription token to invalidate", required = true)
-          @PathVariable @NotBlank String token) {
+          @PathVariable
+          @NotBlank
+          String token) {
 
     InvalidateTokenResult result = invalidateUseCase.execute(token, "es_EC");
 

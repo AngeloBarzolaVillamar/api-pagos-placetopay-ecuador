@@ -14,6 +14,4 @@ import java.util.List;
  * @see <a href="https://docs.placetopay.dev/en/checkout/api/reference/session#query-a-session">PlacetoPay Query Session</a>
  */
 public record SubscriptionResponseDto(
-    PlacetoPayStatus status,
-    String type,
-    List<NameValuePairDto> instrument) {}
+    PlacetoPayStatus status, String type, List<NameValuePairDto> instrument) {}

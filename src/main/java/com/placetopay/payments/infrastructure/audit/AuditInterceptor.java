@@ -37,8 +37,7 @@ public class AuditInterceptor implements ClientHttpRequestInterceptor {
    *
    * <p>Matches {@code "tranKey":"any-value"} and replaces the value with {@code [REDACTED]}.
    */
-  private static final Pattern TRAN_KEY_PATTERN =
-      Pattern.compile("\"tranKey\"\\s*:\\s*\"[^\"]*\"");
+  private static final Pattern TRAN_KEY_PATTERN = Pattern.compile("\"tranKey\"\\s*:\\s*\"[^\"]*\"");
 
   /**
    * Regex pattern to redact subscription {@code token} values in JSON request bodies.
@@ -75,33 +74,15 @@ public class AuditInterceptor implements ClientHttpRequestInterceptor {
       response = bufferedResponse;
     } catch (IOException e) {
       // API call failed — still record the audit entry with no response
-      persistAuditEntry(
-          request,
-          body,
-          null,
-          null,
-          correlationId,
-          startTime);
+      persistAuditEntry(request, body, null, null, correlationId, startTime);
       throw e;
     } catch (RuntimeException e) {
       // Non-IO failures (e.g. ResourceAccessException) also need audit trail
-      persistAuditEntry(
-          request,
-          body,
-          null,
-          null,
-          correlationId,
-          startTime);
+      persistAuditEntry(request, body, null, null, correlationId, startTime);
       throw e;
     }
 
-    persistAuditEntry(
-        request,
-        body,
-        responseBodyStr,
-        httpStatus,
-        correlationId,
-        startTime);
+    persistAuditEntry(request, body, responseBodyStr, httpStatus, correlationId, startTime);
 
     return response;
   }
@@ -136,9 +117,7 @@ public class AuditInterceptor implements ClientHttpRequestInterceptor {
               endpoint,
               method,
               sanitizedRequestBody,
-              responseBody != null && !responseBody.isBlank()
-                  ? ensureJson(responseBody)
-                  : null,
+              responseBody != null && !responseBody.isBlank() ? ensureJson(responseBody) : null,
               httpStatus,
               durationMs,
               correlationId,

@@ -128,10 +128,7 @@ public interface CheckoutGateway {
    * @param amountTotal total amount, required for checkout and reauthorization
    */
   record TransactionActionRequest(
-      Long internalReference,
-      String action,
-      String amountCurrency,
-      BigDecimal amountTotal) {}
+      Long internalReference, String action, String amountCurrency, BigDecimal amountTotal) {}
 
   /**
    * Result of performing a transaction action via the gateway.

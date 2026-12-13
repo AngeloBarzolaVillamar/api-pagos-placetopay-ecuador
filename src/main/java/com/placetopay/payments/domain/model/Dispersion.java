@@ -14,10 +14,7 @@ import java.util.Objects;
  *
  * @see <a href="https://docs.placetopay.dev/en/checkout/api/reference/session#create-a-session">PlacetoPay Create Session</a>
  */
-public record Dispersion(
-    String agreement,
-    String agreementType,
-    Money amount) {
+public record Dispersion(String agreement, String agreementType, Money amount) {
 
   /**
    * Compact constructor with validation.

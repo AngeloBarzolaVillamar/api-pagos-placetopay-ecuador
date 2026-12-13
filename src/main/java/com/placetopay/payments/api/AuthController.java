@@ -3,7 +3,6 @@ package com.placetopay.payments.api;
 import com.placetopay.payments.api.dto.LoginApiRequest;
 import com.placetopay.payments.api.dto.LoginApiResponse;
 import com.placetopay.payments.application.AuthenticateUseCase;
-import com.placetopay.payments.application.InvalidCredentialsException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

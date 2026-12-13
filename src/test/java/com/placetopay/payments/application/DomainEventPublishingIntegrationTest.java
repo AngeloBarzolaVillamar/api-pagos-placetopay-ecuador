@@ -167,12 +167,12 @@ class DomainEventPublishingIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": { "status": "OK", "reason": "00", "message": "Autopay session created" },
-                      "requestId": %s,
-                      "processUrl": "%s"
-                    }
-                    """
+{
+  "status": { "status": "OK", "reason": "00", "message": "Autopay session created" },
+  "requestId": %s,
+  "processUrl": "%s"
+}
+"""
                         .formatted(requestId, processUrl))));
   }
 
@@ -183,24 +183,24 @@ class DomainEventPublishingIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "%s", "reason": "00", "message": "Action completed", "date": "2026-08-20T12:00:00-05:00"},
-                      "internalReference": %s,
-                      "reference": "ORDER-TXN-EVENT",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": "AUTH123",
-                      "receipt": "R001",
-                      "refunded": true,
-                      "amount": {
-                        "from": {"currency": "USD", "total": 100.00},
-                        "to": {"currency": "USD", "total": 100.00},
-                        "factor": 1
-                      }
-                    }
-                    """
+{
+  "status": {"status": "%s", "reason": "00", "message": "Action completed", "date": "2026-08-20T12:00:00-05:00"},
+  "internalReference": %s,
+  "reference": "ORDER-TXN-EVENT",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": "AUTH123",
+  "receipt": "R001",
+  "refunded": true,
+  "amount": {
+    "from": {"currency": "USD", "total": 100.00},
+    "to": {"currency": "USD", "total": 100.00},
+    "factor": 1
+  }
+}
+"""
                         .formatted(status, internalRef))));
   }
 
@@ -294,8 +294,7 @@ class DomainEventPublishingIntegrationTest {
     String body = bodyAsString(msg);
     assertThat(body).contains("PaymentApproved");
     assertThat(body).contains(sessionId.toString());
-    assertThat(msg.getMessageProperties().getReceivedRoutingKey())
-        .isEqualTo("payment.approved");
+    assertThat(msg.getMessageProperties().getReceivedRoutingKey()).isEqualTo("payment.approved");
   }
 
   // ==================== PaymentRejected Event ====================
@@ -322,8 +321,7 @@ class DomainEventPublishingIntegrationTest {
     String body = bodyAsString(msg);
     assertThat(body).contains("PaymentRejected");
     assertThat(body).contains(sessionId.toString());
-    assertThat(msg.getMessageProperties().getReceivedRoutingKey())
-        .isEqualTo("payment.rejected");
+    assertThat(msg.getMessageProperties().getReceivedRoutingKey()).isEqualTo("payment.rejected");
   }
 
   // ==================== SubscriptionCreated Event ====================
@@ -433,14 +431,14 @@ class DomainEventPublishingIntegrationTest {
     Message msg = waitForMessage(RabbitMqConfig.QUEUE_AUTOPAY, Duration.ofSeconds(5));
     String body = bodyAsString(msg);
     assertThat(body).contains("AutopayRegistered");
-    assertThat(msg.getMessageProperties().getReceivedRoutingKey())
-        .isEqualTo("autopay.registered");
+    assertThat(msg.getMessageProperties().getReceivedRoutingKey()).isEqualTo("autopay.registered");
   }
 
   // ==================== TransactionReversed Event ====================
 
   @Test
-  @DisplayName("Transaction reverse action publishes TransactionReversed event to transaction queue")
+  @DisplayName(
+      "Transaction reverse action publishes TransactionReversed event to transaction queue")
   void transactionReverse_publishesTransactionReversedEvent() {
     UUID sessionId = insertSession("ORDER-TXN-EVT-001", 4001L, "APPROVED");
     insertTransaction(sessionId, 5001L, "APPROVED");

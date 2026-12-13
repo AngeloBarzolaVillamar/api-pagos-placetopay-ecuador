@@ -71,10 +71,7 @@ class ReconcileExpiredSessionsJobIntegrationTest {
 
   /** Inserts a session entity directly into the DB for reconcile tests. */
   private PaymentSessionEntity insertSession(
-      String reference,
-      Long requestId,
-      String status,
-      OffsetDateTime expirationAt) {
+      String reference, Long requestId, String status, OffsetDateTime expirationAt) {
     OffsetDateTime now = OffsetDateTime.now();
     PaymentSessionEntity entity =
         PaymentSessionEntity.builder()
@@ -109,33 +106,33 @@ class ReconcileExpiredSessionsJobIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 1001,
-                      "status": {
-                        "status": "APPROVED",
-                        "reason": "00",
-                        "message": "Approved",
-                        "date": "2026-08-19T12:00:00-05:00"
-                      },
-                      "request": null,
-                      "payment": [
-                        {
-                          "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T12:00:00-05:00"},
-                          "internalReference": 12345,
-                          "reference": "RECON-001",
-                          "paymentMethod": "visa",
-                          "paymentMethodName": "Visa",
-                          "issuerName": "Bank",
-                          "franchise": "PS_VS",
-                          "authorization": "AUTH123",
-                          "receipt": "R001",
-                          "refunded": false,
-                          "amount": null
-                        }
-                      ],
-                      "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 1001,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "Approved",
+    "date": "2026-08-19T12:00:00-05:00"
+  },
+  "request": null,
+  "payment": [
+    {
+      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T12:00:00-05:00"},
+      "internalReference": 12345,
+      "reference": "RECON-001",
+      "paymentMethod": "visa",
+      "paymentMethodName": "Visa",
+      "issuerName": "Bank",
+      "franchise": "PS_VS",
+      "authorization": "AUTH123",
+      "receipt": "R001",
+      "refunded": false,
+      "amount": null
+    }
+  ],
+  "subscription": null
+}
+""")));
 
     reconcileJob.reconcile();
 
@@ -236,12 +233,12 @@ class ReconcileExpiredSessionsJobIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 1005,
-                      "status": {"status": "PENDING", "reason": "00", "message": "Awaiting", "date": "2026-08-19T12:00:00-05:00"},
-                      "request": null, "payment": null, "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 1005,
+  "status": {"status": "PENDING", "reason": "00", "message": "Awaiting", "date": "2026-08-19T12:00:00-05:00"},
+  "request": null, "payment": null, "subscription": null
+}
+""")));
 
     reconcileJob.reconcile();
 
@@ -277,24 +274,24 @@ class ReconcileExpiredSessionsJobIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 2001,
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T12:00:00-05:00"},
-                      "request": null, "payment": null, "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 2001,
+  "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T12:00:00-05:00"},
+  "request": null, "payment": null, "subscription": null
+}
+""")));
 
     wireMockServer.stubFor(
         post(urlEqualTo("/api/session/2002"))
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 2002,
-                      "status": {"status": "REJECTED", "reason": "PC", "message": "Rejected", "date": "2026-08-19T12:00:00-05:00"},
-                      "request": null, "payment": null, "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 2002,
+  "status": {"status": "REJECTED", "reason": "PC", "message": "Rejected", "date": "2026-08-19T12:00:00-05:00"},
+  "request": null, "payment": null, "subscription": null
+}
+""")));
 
     reconcileJob.reconcile();
 
@@ -395,19 +392,21 @@ class ReconcileExpiredSessionsJobIntegrationTest {
                 com.github.tomakehurst.wiremock.client.WireMock.aResponse()
                     .withStatus(500)
                     .withHeader("Content-Type", "application/json")
-                    .withBody("{\"status\":{\"status\":\"FAILED\",\"reason\":\"500\",\"message\":\"Server error\"}}")));
+                    .withBody(
+                        "{\"status\":{\"status\":\"FAILED\",\"reason\":\"500\",\"message\":\"Server"
+                            + " error\"}}")));
 
     wireMockServer.stubFor(
         post(urlEqualTo("/api/session/4002"))
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 4002,
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T12:00:00-05:00"},
-                      "request": null, "payment": null, "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 4002,
+  "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T12:00:00-05:00"},
+  "request": null, "payment": null, "subscription": null
+}
+""")));
 
     reconcileJob.reconcile();
 

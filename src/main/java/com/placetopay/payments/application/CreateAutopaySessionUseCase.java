@@ -9,7 +9,6 @@ import com.placetopay.payments.domain.gateway.IdempotencyPort;
 import com.placetopay.payments.domain.model.Autopay;
 import com.placetopay.payments.domain.model.AutopayRecurringConfig;
 import com.placetopay.payments.domain.model.DomainEvent;
-import com.placetopay.payments.domain.model.Money;
 import com.placetopay.payments.domain.model.PaymentSession;
 import com.placetopay.payments.domain.model.SessionType;
 import com.placetopay.payments.domain.repository.AutopayPort;
@@ -129,7 +128,8 @@ public class CreateAutopaySessionUseCase {
 
       gatewaySucceeded = true;
 
-      session = session.withPlacetoPayResponse(gatewayResult.requestId(), gatewayResult.processUrl());
+      session =
+          session.withPlacetoPayResponse(gatewayResult.requestId(), gatewayResult.processUrl());
       session = sessionPort.save(session);
 
       AutopayRecurringConfig rc = command.recurringConfig();

@@ -10,8 +10,4 @@ package com.placetopay.payments.api.dto;
  * @param sessionStatus the updated session status, or null if not processed
  */
 public record WebhookNotificationResponse(
-    Long requestId,
-    String reference,
-    String status,
-    boolean processed,
-    String sessionStatus) {}
+    Long requestId, String reference, String status, boolean processed, String sessionStatus) {}

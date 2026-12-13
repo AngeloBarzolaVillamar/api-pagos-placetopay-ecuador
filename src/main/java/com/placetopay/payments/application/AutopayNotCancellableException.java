@@ -33,7 +33,8 @@ public class AutopayNotCancellableException extends RuntimeException {
    * @param currentStatus the current status of the autopay
    * @param customMessage a descriptive message explaining why cancellation is not possible
    */
-  public AutopayNotCancellableException(String reference, String currentStatus, String customMessage) {
+  public AutopayNotCancellableException(
+      String reference, String currentStatus, String customMessage) {
     super(customMessage);
     this.reference = reference;
     this.currentStatus = currentStatus;

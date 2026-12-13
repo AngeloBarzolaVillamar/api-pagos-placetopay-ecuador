@@ -45,16 +45,12 @@ public class PlacetoPayHealthCheckController {
       conn.disconnect();
       return org.springframework.http.ResponseEntity.ok(
           java.util.Map.of(
-              "status", "UP",
-              "baseUrl", placetopayBaseUrl,
-              "httpStatus", String.valueOf(code)));
+              "status", "UP", "baseUrl", placetopayBaseUrl, "httpStatus", String.valueOf(code)));
     } catch (Exception e) {
       return org.springframework.http.ResponseEntity.status(503)
           .body(
               java.util.Map.of(
-                  "status", "DOWN",
-                  "baseUrl", placetopayBaseUrl,
-                  "error", e.getMessage()));
+                  "status", "DOWN", "baseUrl", placetopayBaseUrl, "error", e.getMessage()));
     }
   }
 }

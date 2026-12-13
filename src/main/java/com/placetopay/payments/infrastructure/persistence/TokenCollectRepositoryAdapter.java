@@ -42,9 +42,7 @@ public class TokenCollectRepositoryAdapter implements TokenCollectPort {
 
   @Override
   public List<TokenCollect> findByReference(String reference) {
-    return repository.findByReference(reference).stream()
-        .map(this::toDomain)
-        .toList();
+    return repository.findByReference(reference).stream().map(this::toDomain).toList();
   }
 
   private TokenCollectEntity toEntity(TokenCollect tokenCollect) {

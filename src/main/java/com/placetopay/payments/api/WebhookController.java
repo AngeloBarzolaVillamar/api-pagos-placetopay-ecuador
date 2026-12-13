@@ -71,11 +71,9 @@ public class WebhookController {
   public ResponseEntity<WebhookNotificationResponse> handleNotification(
       @RequestBody String rawPayload) {
 
-    NotificationRequest notification =
-        jsonMapper.readValue(rawPayload, NotificationRequest.class);
+    NotificationRequest notification = jsonMapper.readValue(rawPayload, NotificationRequest.class);
 
-    HandleNotificationResult result =
-        handleNotificationUseCase.execute(notification, rawPayload);
+    HandleNotificationResult result = handleNotificationUseCase.execute(notification, rawPayload);
 
     WebhookNotificationResponse response =
         new WebhookNotificationResponse(

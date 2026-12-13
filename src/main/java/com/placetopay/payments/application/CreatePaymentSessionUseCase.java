@@ -117,9 +117,11 @@ public class CreatePaymentSessionUseCase {
 
       gatewaySucceeded = true;
 
-      session = session.withPlacetoPayResponse(gatewayResult.requestId(), gatewayResult.processUrl());
+      session =
+          session.withPlacetoPayResponse(gatewayResult.requestId(), gatewayResult.processUrl());
       session = sessionPort.save(session);
-      sessionPort.updateRawData(session.id(), gatewayResult.rawRequest(), gatewayResult.rawResponse());
+      sessionPort.updateRawData(
+          session.id(), gatewayResult.rawRequest(), gatewayResult.rawResponse());
 
       log.info(
           "Payment session created: id={}, reference={}, requestId={}",
@@ -156,15 +158,20 @@ public class CreatePaymentSessionUseCase {
   private void publishSubscriptionCreatedEvent(PaymentSession session) {
     String payload =
         EventPayload.of(
-            "reference", session.merchantReference(),
-            "requestId", session.requestId() != null ? session.requestId() : 0,
-            "subscribe", true);
+            "reference",
+            session.merchantReference(),
+            "requestId",
+            session.requestId() != null ? session.requestId() : 0,
+            "subscribe",
+            true);
     try {
       eventPublisher.publish(
           DomainEvent.create("SubscriptionCreated", session.id(), "PaymentSession", payload));
     } catch (RuntimeException e) {
-      log.warn("Failed to publish SubscriptionCreated event for session {}: {}",
-          session.id(), e.getMessage());
+      log.warn(
+          "Failed to publish SubscriptionCreated event for session {}: {}",
+          session.id(),
+          e.getMessage());
     }
   }
 }

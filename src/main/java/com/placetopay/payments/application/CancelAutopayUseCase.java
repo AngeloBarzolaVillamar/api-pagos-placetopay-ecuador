@@ -74,8 +74,7 @@ public class CancelAutopayUseCase {
     }
 
     AutopayGateway.CancelAutopayResult gatewayResult =
-        autopayGateway.cancelAutopay(
-            new CancelAutopayRequest(autopay.autopayId(), null));
+        autopayGateway.cancelAutopay(new CancelAutopayRequest(autopay.autopayId(), null));
 
     if (!"OK".equals(gatewayResult.status())) {
       log.warn(
@@ -90,10 +89,7 @@ public class CancelAutopayUseCase {
 
     autopay =
         autopay.withStatus(
-            "CANCELLED",
-            gatewayResult.reason(),
-            gatewayResult.message(),
-            statusDate);
+            "CANCELLED", gatewayResult.reason(), gatewayResult.message(), statusDate);
     autopay = autopayPort.save(autopay);
 
     log.info(
@@ -122,7 +118,8 @@ public class CancelAutopayUseCase {
     try {
       return OffsetDateTime.parse(dateStr);
     } catch (Exception e) {
-      log.warn("Failed to parse status date from gateway: date={}, error={}", dateStr, e.getMessage());
+      log.warn(
+          "Failed to parse status date from gateway: date={}, error={}", dateStr, e.getMessage());
       return OffsetDateTime.now();
     }
   }

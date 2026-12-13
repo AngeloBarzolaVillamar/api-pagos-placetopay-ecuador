@@ -158,9 +158,7 @@ public class GetPaymentSessionUseCase {
 
     Optional<Subscription> existing = subscriptionPort.findByToken(subResult.token());
     if (existing.isPresent()) {
-      log.debug(
-          "Subscription already persisted for token, skipping: sessionId={}",
-          session.id());
+      log.debug("Subscription already persisted for token, skipping: sessionId={}", session.id());
       return;
     }
 

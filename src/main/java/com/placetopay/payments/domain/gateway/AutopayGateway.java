@@ -67,11 +67,7 @@ public interface AutopayGateway {
    * @param message    human-readable status message
    */
   record CreateAutopaySessionResult(
-      Long requestId,
-      String processUrl,
-      String status,
-      String reason,
-      String message) {}
+      Long requestId, String processUrl, String status, String reason, String message) {}
 
   /**
    * Request to cancel an autopay via the PlacetoPay AutoPay API.
@@ -96,11 +92,7 @@ public interface AutopayGateway {
    * @param id      the cancelled autopay identifier (UUID string)
    */
   record CancelAutopayResult(
-      String status,
-      String reason,
-      String message,
-      String date,
-      String id) {}
+      String status, String reason, String message, String date, String id) {}
 
   /**
    * Creates a new autopay session via the PlacetoPay AutoPay API.

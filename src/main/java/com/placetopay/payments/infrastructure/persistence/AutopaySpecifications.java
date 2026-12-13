@@ -36,16 +36,23 @@ public final class AutopaySpecifications {
       }
 
       if (filter.reference() != null && !filter.reference().isBlank()) {
-        String escaped = filter.reference().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        String escaped =
+            filter.reference().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         predicates.add(criteriaBuilder.like(root.get("reference"), "%" + escaped + "%", '\\'));
       }
 
       if (filter.dateFrom() != null) {
-        predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("createdAt"), filter.dateFrom().atStartOfDay().atOffset(java.time.ZoneOffset.UTC)));
+        predicates.add(
+            criteriaBuilder.greaterThanOrEqualTo(
+                root.get("createdAt"),
+                filter.dateFrom().atStartOfDay().atOffset(java.time.ZoneOffset.UTC)));
       }
 
       if (filter.dateTo() != null) {
-        predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("createdAt"), filter.dateTo().atTime(23, 59, 59).atOffset(java.time.ZoneOffset.UTC)));
+        predicates.add(
+            criteriaBuilder.lessThanOrEqualTo(
+                root.get("createdAt"),
+                filter.dateTo().atTime(23, 59, 59).atOffset(java.time.ZoneOffset.UTC)));
       }
 
       return criteriaBuilder.and(predicates.toArray(new Predicate[0]));

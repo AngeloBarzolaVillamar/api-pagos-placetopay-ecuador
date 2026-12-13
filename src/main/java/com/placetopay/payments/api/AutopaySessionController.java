@@ -1,11 +1,11 @@
 package com.placetopay.payments.api;
 
-import com.placetopay.payments.application.CreateAutopaySessionUseCase;
-import com.placetopay.payments.application.command.CreateAutopaySessionCommand;
-import com.placetopay.payments.application.dto.CreateAutopaySessionResult;
 import com.placetopay.payments.api.dto.CreateAutopaySessionApiRequest;
 import com.placetopay.payments.api.dto.CreateAutopaySessionApiRequest.RecurringRequest;
 import com.placetopay.payments.api.dto.CreateSessionApiResponse;
+import com.placetopay.payments.application.CreateAutopaySessionUseCase;
+import com.placetopay.payments.application.command.CreateAutopaySessionCommand;
+import com.placetopay.payments.application.dto.CreateAutopaySessionResult;
 import com.placetopay.payments.domain.model.AutopayRecurringConfig;
 import com.placetopay.payments.domain.model.Money;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

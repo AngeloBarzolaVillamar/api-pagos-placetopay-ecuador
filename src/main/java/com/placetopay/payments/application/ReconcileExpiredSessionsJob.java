@@ -140,11 +140,9 @@ public class ReconcileExpiredSessionsJob {
    */
   private void markAsRejected(PaymentSession session, String reason, String message) {
     session =
-        session.withStatus(
-            PaymentStatus.REJECTED, reason, message, OffsetDateTime.now(), null);
+        session.withStatus(PaymentStatus.REJECTED, reason, message, OffsetDateTime.now(), null);
     sessionPort.save(session);
-    log.info(
-        "Session marked as REJECTED (expired): reference={}", session.merchantReference());
+    log.info("Session marked as REJECTED (expired): reference={}", session.merchantReference());
   }
 
   /**

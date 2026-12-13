@@ -5,8 +5,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /** Repository for {@link TransactionActionEntity}. */
-public interface TransactionActionRepository
-    extends JpaRepository<TransactionActionEntity, UUID> {
+public interface TransactionActionRepository extends JpaRepository<TransactionActionEntity, UUID> {
 
   List<TransactionActionEntity> findByPaymentTransactionIdOrderByCreatedAtAsc(
       UUID paymentTransactionId);

@@ -64,11 +64,6 @@ public record DomainEvent(
   public static DomainEvent create(
       String eventType, UUID aggregateId, String aggregateType, String payload) {
     return new DomainEvent(
-        UUID.randomUUID(),
-        eventType,
-        aggregateId,
-        aggregateType,
-        OffsetDateTime.now(),
-        payload);
+        UUID.randomUUID(), eventType, aggregateId, aggregateType, OffsetDateTime.now(), payload);
   }
 }

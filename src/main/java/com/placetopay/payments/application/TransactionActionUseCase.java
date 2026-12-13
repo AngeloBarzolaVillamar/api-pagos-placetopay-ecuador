@@ -15,7 +15,6 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -44,8 +43,7 @@ public class TransactionActionUseCase {
   private static final Logger log = LoggerFactory.getLogger(TransactionActionUseCase.class);
 
   /** Actions that require an amount (currency + total). */
-  private static final Set<String> ACTIONS_REQUIRING_AMOUNT =
-      Set.of("checkout", "reauthorization");
+  private static final Set<String> ACTIONS_REQUIRING_AMOUNT = Set.of("checkout", "reauthorization");
 
   /** All valid transaction actions. */
   private static final Set<String> VALID_ACTIONS =
@@ -104,16 +102,14 @@ public class TransactionActionUseCase {
     CheckoutGateway.TransactionActionResult gatewayResult =
         checkoutGateway.performTransactionAction(gatewayRequest);
 
-    if (gatewayResult.status() == null
-        || "FAILED".equalsIgnoreCase(gatewayResult.status())) {
+    if (gatewayResult.status() == null || "FAILED".equalsIgnoreCase(gatewayResult.status())) {
       log.warn(
           "Transaction action failed: action={}, internalReference={}, status={}, reason={}",
           action,
           internalReference,
           gatewayResult.status(),
           gatewayResult.reason());
-      throw new TransactionActionException(
-          action, gatewayResult.reason(), gatewayResult.message());
+      throw new TransactionActionException(action, gatewayResult.reason(), gatewayResult.message());
     }
 
     OffsetDateTime statusDate = parseStatusDate(gatewayResult.statusDate());
@@ -180,8 +176,7 @@ public class TransactionActionUseCase {
     }
     if (ACTIONS_REQUIRING_AMOUNT.contains(normalized)) {
       if (amountCurrency == null || amountCurrency.isBlank()) {
-        throw new IllegalArgumentException(
-            "Amount currency is required for action: " + action);
+        throw new IllegalArgumentException("Amount currency is required for action: " + action);
       }
       if (amountTotal == null || amountTotal.compareTo(BigDecimal.ZERO) < 0) {
         throw new IllegalArgumentException(
@@ -232,14 +227,17 @@ public class TransactionActionUseCase {
     if (eventType != null) {
       String payload =
           EventPayload.of(
-              "internalReference", actionRecord.internalReference(),
-              "actionId", actionRecord.id(),
-              "status", actionRecord.status() != null ? actionRecord.status() : "",
-              "action", normalized);
+              "internalReference",
+              actionRecord.internalReference(),
+              "actionId",
+              actionRecord.id(),
+              "status",
+              actionRecord.status() != null ? actionRecord.status() : "",
+              "action",
+              normalized);
       try {
         eventPublisher.publish(
-            DomainEvent.create(
-                eventType, actionRecord.id(), "Transaction", payload));
+            DomainEvent.create(eventType, actionRecord.id(), "Transaction", payload));
       } catch (RuntimeException e) {
         log.warn(
             "Failed to publish {} event for action {}: {}",

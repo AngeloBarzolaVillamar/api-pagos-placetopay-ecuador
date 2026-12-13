@@ -35,7 +35,10 @@ import org.springframework.context.annotation.Configuration;
  * <p>All queues are durable and non-auto-deleted to survive broker restarts.
  */
 @Configuration
-@ConditionalOnProperty(name = "events.rabbitmq.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+    name = "events.rabbitmq.enabled",
+    havingValue = "true",
+    matchIfMissing = true)
 public class RabbitMqConfig {
 
   /** Exchange name for all payment domain events. */

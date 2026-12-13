@@ -5,8 +5,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /** Repository for {@link TokenCollectEntity}. */
-public interface TokenCollectRepository
-    extends JpaRepository<TokenCollectEntity, UUID> {
+public interface TokenCollectRepository extends JpaRepository<TokenCollectEntity, UUID> {
 
   List<TokenCollectEntity> findByPaymentSubscriptionId(UUID paymentSubscriptionId);
 

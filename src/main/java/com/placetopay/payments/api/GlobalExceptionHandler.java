@@ -6,9 +6,9 @@ import com.placetopay.payments.application.AutopayNotFoundException;
 import com.placetopay.payments.application.AutopaySessionException;
 import com.placetopay.payments.application.CollectWithTokenException;
 import com.placetopay.payments.application.DuplicateSessionException;
-import com.placetopay.payments.application.InvalidateTokenException;
 import com.placetopay.payments.application.InvalidCredentialsException;
 import com.placetopay.payments.application.InvalidSignatureException;
+import com.placetopay.payments.application.InvalidateTokenException;
 import com.placetopay.payments.application.RateLimitExceededException;
 import com.placetopay.payments.application.SessionCancellationException;
 import com.placetopay.payments.application.SessionCreationException;
@@ -152,8 +152,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleAutopayNotFound(
       AutopayNotFoundException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 
     problem.setTitle("Not Found");
     problem.setType(URI.create("https://placetopay.ec/errors/autopay-not-found"));
@@ -182,8 +181,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleAutopayNotCancellable(
       AutopayNotCancellableException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
 
     problem.setTitle("Conflict");
     problem.setType(URI.create("https://placetopay.ec/errors/autopay-not-cancellable"));
@@ -198,8 +196,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleSessionNotPending(
       SessionNotPendingException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
 
     problem.setTitle("Conflict");
     problem.setType(URI.create("https://placetopay.ec/errors/session-not-pending"));
@@ -229,8 +226,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleDuplicateSession(
       DuplicateSessionException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
 
     problem.setTitle("Conflict");
     problem.setType(URI.create("https://placetopay.ec/errors/duplicate-session"));
@@ -244,8 +240,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleSessionNotFound(
       SessionNotFoundException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 
     problem.setTitle("Not Found");
     problem.setType(URI.create("https://placetopay.ec/errors/not-found"));
@@ -274,8 +269,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleTransactionNotFound(
       TransactionNotFoundException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 
     problem.setTitle("Not Found");
     problem.setType(URI.create("https://placetopay.ec/errors/transaction-not-found"));
@@ -305,8 +299,7 @@ public class GlobalExceptionHandler {
   public ProblemDetail handleSubscriptionNotFound(
       SubscriptionNotFoundException ex, HttpServletRequest request) {
 
-    ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 
     problem.setTitle("Not Found");
     problem.setType(URI.create("https://placetopay.ec/errors/subscription-not-found"));
@@ -397,8 +390,7 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(JacksonException.class)
-  public ProblemDetail handleJacksonException(
-      JacksonException ex, HttpServletRequest request) {
+  public ProblemDetail handleJacksonException(JacksonException ex, HttpServletRequest request) {
 
     ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Malformed JSON request");
@@ -425,14 +417,12 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(IllegalStateException.class)
-  public ProblemDetail handleIllegalState(
-      IllegalStateException ex, HttpServletRequest request) {
+  public ProblemDetail handleIllegalState(IllegalStateException ex, HttpServletRequest request) {
 
     log.error("Illegal state on {}: {}", request.getRequestURI(), ex.getMessage());
 
     ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(
-            HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
 
     problem.setTitle("Internal Server Error");
     problem.setType(URI.create("https://placetopay.ec/errors/internal-error"));

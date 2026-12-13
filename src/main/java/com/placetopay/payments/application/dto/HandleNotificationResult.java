@@ -10,8 +10,4 @@ package com.placetopay.payments.application.dto;
  * @param sessionStatus the updated session status, or null if not processed
  */
 public record HandleNotificationResult(
-    Long requestId,
-    String reference,
-    String status,
-    boolean processed,
-    String sessionStatus) {}
+    Long requestId, String reference, String status, boolean processed, String sessionStatus) {}

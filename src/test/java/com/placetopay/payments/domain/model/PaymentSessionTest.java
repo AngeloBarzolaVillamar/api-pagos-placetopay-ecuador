@@ -427,7 +427,8 @@ class PaymentSessionTest {
               null,
               FUTURE_EXPIRATION);
 
-      PaymentSession updated = session.withPlacetoPayResponse(999L, "https://checkout.placetopay.ec/session/999");
+      PaymentSession updated =
+          session.withPlacetoPayResponse(999L, "https://checkout.placetopay.ec/session/999");
 
       assertThat(updated.allowPartial()).isTrue();
       assertThat(updated.recurring()).isEqualTo(recurring);
@@ -455,7 +456,8 @@ class PaymentSessionTest {
               FUTURE_EXPIRATION);
 
       PaymentSession updated =
-          session.withStatus(PaymentStatus.APPROVED, "00", "Approved", OffsetDateTime.now(), "visa");
+          session.withStatus(
+              PaymentStatus.APPROVED, "00", "Approved", OffsetDateTime.now(), "visa");
 
       assertThat(updated.allowPartial()).isTrue();
       assertThat(updated.recurring()).isEqualTo(recurring);
@@ -559,7 +561,8 @@ class PaymentSessionTest {
               FUTURE_EXPIRATION,
               SessionType.CHECKIN);
 
-      PaymentSession updated = session.withPlacetoPayResponse(500L, "https://checkout.placetopay.ec/session/500");
+      PaymentSession updated =
+          session.withPlacetoPayResponse(500L, "https://checkout.placetopay.ec/session/500");
 
       assertThat(updated.sessionType()).isEqualTo(SessionType.CHECKIN);
       assertThat(updated.requestId()).isEqualTo(500L);

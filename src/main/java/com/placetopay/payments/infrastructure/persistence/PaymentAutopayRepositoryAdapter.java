@@ -50,9 +50,7 @@ public class PaymentAutopayRepositoryAdapter implements AutopayPort {
 
   @Override
   public List<Autopay> findByReference(String reference) {
-    return repository.findByReference(reference).stream()
-        .map(this::toDomain)
-        .toList();
+    return repository.findByReference(reference).stream().map(this::toDomain).toList();
   }
 
   @Override

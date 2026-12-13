@@ -11,7 +11,4 @@ package com.placetopay.payments.infrastructure.placetopay.dto;
  * @param value the field value (e.g. the token string, "visa", "1111")
  * @param displayOn display location (e.g. "none")
  */
-public record NameValuePairDto(
-    String keyword,
-    String value,
-    String displayOn) {}
+public record NameValuePairDto(String keyword, String value, String displayOn) {}

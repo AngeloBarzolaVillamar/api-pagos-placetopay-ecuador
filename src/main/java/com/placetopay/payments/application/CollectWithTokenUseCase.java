@@ -92,8 +92,7 @@ public class CollectWithTokenUseCase {
     CheckoutGateway.CollectWithTokenResult gatewayResult =
         checkoutGateway.collectWithToken(gatewayRequest);
 
-    if (gatewayResult.status() == null
-        || "FAILED".equalsIgnoreCase(gatewayResult.status())) {
+    if (gatewayResult.status() == null || "FAILED".equalsIgnoreCase(gatewayResult.status())) {
       String maskedToken =
           command.token().substring(0, Math.min(6, command.token().length()))
               + "..."
@@ -103,8 +102,7 @@ public class CollectWithTokenUseCase {
           maskedToken,
           gatewayResult.status(),
           gatewayResult.reason());
-      throw new CollectWithTokenException(
-          gatewayResult.reason(), gatewayResult.message());
+      throw new CollectWithTokenException(gatewayResult.reason(), gatewayResult.message());
     }
 
     OffsetDateTime statusDate = parseStatusDate(gatewayResult.statusDate());
@@ -170,7 +168,8 @@ public class CollectWithTokenUseCase {
     if (command.currency() == null || command.currency().isBlank()) {
       throw new IllegalArgumentException("Currency is required");
     }
-    if (command.amountTotal() == null || command.amountTotal().compareTo(java.math.BigDecimal.ZERO) <= 0) {
+    if (command.amountTotal() == null
+        || command.amountTotal().compareTo(java.math.BigDecimal.ZERO) <= 0) {
       throw new IllegalArgumentException("Amount total must be a positive value");
     }
     if (command.ipAddress() == null || command.ipAddress().isBlank()) {

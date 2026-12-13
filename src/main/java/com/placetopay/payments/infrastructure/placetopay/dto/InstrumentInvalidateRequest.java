@@ -13,6 +13,4 @@ package com.placetopay.payments.infrastructure.placetopay.dto;
  * @see <a href="https://docs.placetopay.dev/en/checkout/api/reference/token#invalidate-token">PlacetoPay Invalidate Token</a>
  */
 public record InstrumentInvalidateRequest(
-    PlacetoPayAuth auth,
-    String locale,
-    InstrumentTokenRequest instrument) {}
+    PlacetoPayAuth auth, String locale, InstrumentTokenRequest instrument) {}

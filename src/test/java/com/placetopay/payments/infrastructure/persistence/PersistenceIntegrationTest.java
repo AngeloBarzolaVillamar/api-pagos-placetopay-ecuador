@@ -355,9 +355,12 @@ class PersistenceIntegrationTest {
         transactionActionRepository.save(action);
       }
 
-      List<TransactionActionEntity> found = transactionActionRepository.findByPaymentTransactionIdOrderByCreatedAtAsc(txnId);
+      List<TransactionActionEntity> found =
+          transactionActionRepository.findByPaymentTransactionIdOrderByCreatedAtAsc(txnId);
       assertThat(found).hasSize(2);
-      assertThat(found).extracting(TransactionActionEntity::getAction).contains("reverse", "checkout");
+      assertThat(found)
+          .extracting(TransactionActionEntity::getAction)
+          .contains("reverse", "checkout");
     }
 
     @Test
@@ -378,7 +381,8 @@ class PersistenceIntegrationTest {
               .build();
       transactionActionRepository.save(action);
 
-      List<TransactionActionEntity> found = transactionActionRepository.findByInternalReference(200002L);
+      List<TransactionActionEntity> found =
+          transactionActionRepository.findByInternalReference(200002L);
       assertThat(found).hasSize(1);
       assertThat(found.get(0).getAction()).isEqualTo("reauthorization");
     }
@@ -482,7 +486,8 @@ class PersistenceIntegrationTest {
       assertThat(found.get().getPaymentSessionId()).isEqualTo(sessionId);
       assertThat(found.get().getStatus()).isEqualTo("OK");
       assertThat(found.get().getType()).isEqualTo("token");
-      assertThat(found.get().getToken()).isEqualTo("a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a");
+      assertThat(found.get().getToken())
+          .isEqualTo("a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a");
       assertThat(found.get().getSubtoken()).isEqualTo("8740257204881111");
       assertThat(found.get().getFranchise()).isEqualTo("visa");
       assertThat(found.get().getFranchiseName()).isEqualTo("Visa");
@@ -503,10 +508,14 @@ class PersistenceIntegrationTest {
       subscriptionRepository.save(sub1);
       subscriptionRepository.save(sub2);
 
-      List<PaymentSubscriptionEntity> found = subscriptionRepository.findByPaymentSessionId(sessionId);
+      List<PaymentSubscriptionEntity> found =
+          subscriptionRepository.findByPaymentSessionId(sessionId);
       assertThat(found).hasSize(2);
-      assertThat(found).extracting(PaymentSubscriptionEntity::getToken)
-          .contains("a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a", "different_token_456");
+      assertThat(found)
+          .extracting(PaymentSubscriptionEntity::getToken)
+          .contains(
+              "a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a",
+              "different_token_456");
     }
 
     @Test
@@ -518,7 +527,8 @@ class PersistenceIntegrationTest {
       entity.setToken("unique_token_search_789");
       subscriptionRepository.save(entity);
 
-      Optional<PaymentSubscriptionEntity> found = subscriptionRepository.findByToken("unique_token_search_789");
+      Optional<PaymentSubscriptionEntity> found =
+          subscriptionRepository.findByToken("unique_token_search_789");
       assertThat(found).isPresent();
       assertThat(found.get().getPaymentSessionId()).isEqualTo(sessionId);
       assertThat(found.get().getLastDigits()).isEqualTo("1111");
@@ -643,9 +653,11 @@ class PersistenceIntegrationTest {
       tokenCollectRepository.save(collect1);
       tokenCollectRepository.save(collect2);
 
-      List<TokenCollectEntity> found = tokenCollectRepository.findByPaymentSubscriptionId(subscriptionId);
+      List<TokenCollectEntity> found =
+          tokenCollectRepository.findByPaymentSubscriptionId(subscriptionId);
       assertThat(found).hasSize(2);
-      assertThat(found).extracting(TokenCollectEntity::getReference)
+      assertThat(found)
+          .extracting(TokenCollectEntity::getReference)
           .contains(collect1.getReference(), collect2.getReference());
     }
 
@@ -658,7 +670,8 @@ class PersistenceIntegrationTest {
       entity.setReference("UNIQUE-COLLECT-REF-001");
       tokenCollectRepository.save(entity);
 
-      List<TokenCollectEntity> found = tokenCollectRepository.findByReference("UNIQUE-COLLECT-REF-001");
+      List<TokenCollectEntity> found =
+          tokenCollectRepository.findByReference("UNIQUE-COLLECT-REF-001");
       assertThat(found).hasSize(1);
       assertThat(found.get(0).getPaymentSubscriptionId()).isEqualTo(subscriptionId);
       assertThat(found.get(0).getAmountTotal()).isEqualByComparingTo(new BigDecimal("50.00"));
@@ -789,7 +802,8 @@ class PersistenceIntegrationTest {
 
       List<PaymentAutopayEntity> found = autopayRepository.findByPaymentSessionId(sessionId);
       assertThat(found).hasSize(2);
-      assertThat(found).extracting(PaymentAutopayEntity::getAutopayId)
+      assertThat(found)
+          .extracting(PaymentAutopayEntity::getAutopayId)
           .contains(autopay1.getAutopayId(), autopay2.getAutopayId());
     }
 
@@ -802,7 +816,8 @@ class PersistenceIntegrationTest {
       entity.setAutopayId("unique-autopay-id-789");
       autopayRepository.save(entity);
 
-      Optional<PaymentAutopayEntity> found = autopayRepository.findByAutopayId("unique-autopay-id-789");
+      Optional<PaymentAutopayEntity> found =
+          autopayRepository.findByAutopayId("unique-autopay-id-789");
       assertThat(found).isPresent();
       assertThat(found.get().getPaymentSessionId()).isEqualTo(sessionId);
       assertThat(found.get().getRecurringType()).isEqualTo("FIXED");
@@ -817,7 +832,8 @@ class PersistenceIntegrationTest {
       entity.setReference("UNIQUE-AUTOPAY-REF-001");
       autopayRepository.save(entity);
 
-      List<PaymentAutopayEntity> found = autopayRepository.findByReference("UNIQUE-AUTOPAY-REF-001");
+      List<PaymentAutopayEntity> found =
+          autopayRepository.findByReference("UNIQUE-AUTOPAY-REF-001");
       assertThat(found).hasSize(1);
       assertThat(found.get(0).getPaymentSessionId()).isEqualTo(sessionId);
       assertThat(found.get(0).getAmountTotal()).isEqualByComparingTo(new BigDecimal("100.00"));

@@ -176,32 +176,32 @@ class CollectWithTokenControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 200,
-                      "status": {"status": "APPROVED", "reason": "00", "message": "The request has been successfully approved", "date": "2026-08-20T10:00:00-05:00"},
-                      "request": {},
-                      "payment": [
-                        {
-                          "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-20T10:00:00-05:00"},
-                          "internalReference": 12345,
-                          "reference": "COLLECT-001",
-                          "paymentMethod": "visa",
-                          "paymentMethodName": "Visa",
-                          "issuerName": "Test Bank",
-                          "franchise": "PS_VS",
-                          "authorization": "AUTH-COLLECT-001",
-                          "receipt": "R-COLLECT-001",
-                          "refunded": false,
-                          "amount": {
-                            "from": {"currency": "USD", "total": 100.00},
-                            "to": {"currency": "USD", "total": 100.00},
-                            "factor": 1
-                          }
-                        }
-                      ],
-                      "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 200,
+  "status": {"status": "APPROVED", "reason": "00", "message": "The request has been successfully approved", "date": "2026-08-20T10:00:00-05:00"},
+  "request": {},
+  "payment": [
+    {
+      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-20T10:00:00-05:00"},
+      "internalReference": 12345,
+      "reference": "COLLECT-001",
+      "paymentMethod": "visa",
+      "paymentMethodName": "Visa",
+      "issuerName": "Test Bank",
+      "franchise": "PS_VS",
+      "authorization": "AUTH-COLLECT-001",
+      "receipt": "R-COLLECT-001",
+      "refunded": false,
+      "amount": {
+        "from": {"currency": "USD", "total": 100.00},
+        "to": {"currency": "USD", "total": 100.00},
+        "factor": 1
+      }
+    }
+  ],
+  "subscription": null
+}
+""")));
 
     String requestBody =
         """
@@ -215,7 +215,8 @@ class CollectWithTokenControllerIntegrationTest {
           "userAgent": "TestAgent/1.0",
           "locale": "es_EC"
         }
-        """.formatted(token);
+        """
+            .formatted(token);
 
     mockMvc
         .perform(
@@ -359,14 +360,14 @@ class CollectWithTokenControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 201,
-                      "status": {"status": "FAILED", "reason": "invalid_token", "message": "The token is no longer valid", "date": "2026-08-20T11:00:00-05:00"},
-                      "request": {},
-                      "payment": [],
-                      "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 201,
+  "status": {"status": "FAILED", "reason": "invalid_token", "message": "The token is no longer valid", "date": "2026-08-20T11:00:00-05:00"},
+  "request": {},
+  "payment": [],
+  "subscription": null
+}
+""")));
 
     String requestBody =
         """
@@ -379,7 +380,8 @@ class CollectWithTokenControllerIntegrationTest {
           "ipAddress": "127.0.0.1",
           "userAgent": "TestAgent/1.0"
         }
-        """.formatted(token);
+        """
+            .formatted(token);
 
     mockMvc
         .perform(

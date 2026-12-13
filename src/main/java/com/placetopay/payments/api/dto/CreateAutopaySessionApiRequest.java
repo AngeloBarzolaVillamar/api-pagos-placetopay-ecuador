@@ -38,7 +38,9 @@ public record CreateAutopaySessionApiRequest(
     @NotBlank(message = "action is required")
         @Pattern(regexp = "CREATE|EDIT", message = "action must be 'CREATE' or 'EDIT'")
         String action,
-    @Pattern(regexp = "^[1-9]$|^1[0-9]$|^2[0-9]$|^3[01]$", message = "dueDay must be between 1 and 31")
+    @Pattern(
+            regexp = "^[1-9]$|^1[0-9]$|^2[0-9]$|^3[01]$",
+            message = "dueDay must be between 1 and 31")
         String dueDay,
     @NotNull(message = "recurring is required") @Valid RecurringRequest recurring,
     @NotBlank(message = "currency is required")
@@ -72,7 +74,9 @@ public record CreateAutopaySessionApiRequest(
               message = "recurring.type must be 'FIXED', 'TOTAL_BALANCE', or 'MINIMUM_BALANCE'")
           String type,
       @NotBlank(message = "recurring.periodicity is required")
-          @Pattern(regexp = "D|W|M|Y", message = "recurring.periodicity must be 'D', 'W', 'M', or 'Y'")
+          @Pattern(
+              regexp = "D|W|M|Y",
+              message = "recurring.periodicity must be 'D', 'W', 'M', or 'Y'")
           String periodicity,
       @NotNull(message = "recurring.interval is required") Integer interval,
       Integer maxPeriods,

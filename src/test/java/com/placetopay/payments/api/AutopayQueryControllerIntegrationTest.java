@@ -12,7 +12,6 @@ import com.placetopay.payments.infrastructure.persistence.PaymentSessionEntity;
 import com.placetopay.payments.infrastructure.persistence.PaymentSessionRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -165,9 +164,17 @@ class AutopayQueryControllerIntegrationTest {
     createAutopay(
         session.getId(), "AUTO-LIST-001", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-LIST-002", "APPROVED", "TOTAL_BALANCE", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-LIST-002",
+        "APPROVED",
+        "TOTAL_BALANCE",
+        OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-LIST-003", "PENDING", "MINIMUM_BALANCE", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-LIST-003",
+        "PENDING",
+        "MINIMUM_BALANCE",
+        OffsetDateTime.now(ZoneOffset.UTC));
 
     mockMvc
         .perform(
@@ -192,7 +199,11 @@ class AutopayQueryControllerIntegrationTest {
     createAutopay(
         session.getId(), "AUTO-STATUS-001", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-STATUS-002", "APPROVED", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-STATUS-002",
+        "APPROVED",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
         session.getId(), "AUTO-STATUS-003", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
 
@@ -213,11 +224,23 @@ class AutopayQueryControllerIntegrationTest {
   void listFiltersByReference() throws Exception {
     PaymentSessionEntity session = createSession("SESSION-REF-001");
     createAutopay(
-        session.getId(), "AUTO-REF-AAA-001", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-REF-AAA-001",
+        "PENDING",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-REF-BBB-002", "APPROVED", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-REF-BBB-002",
+        "APPROVED",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-REF-AAA-003", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-REF-AAA-003",
+        "PENDING",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
 
     mockMvc
         .perform(
@@ -298,11 +321,23 @@ class AutopayQueryControllerIntegrationTest {
   void listWithCombinedFilters() throws Exception {
     PaymentSessionEntity session = createSession("SESSION-COMBINED-001");
     createAutopay(
-        session.getId(), "AUTO-COMB-PENDING-001", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-COMB-PENDING-001",
+        "PENDING",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-COMB-APPROVED-001", "APPROVED", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-COMB-APPROVED-001",
+        "APPROVED",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
     createAutopay(
-        session.getId(), "AUTO-COMB-PENDING-002", "PENDING", "FIXED", OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(),
+        "AUTO-COMB-PENDING-002",
+        "PENDING",
+        "FIXED",
+        OffsetDateTime.now(ZoneOffset.UTC));
 
     mockMvc
         .perform(

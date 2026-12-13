@@ -26,11 +26,11 @@ class OpenApiConfigTest {
   }
 
   @Test
-  @DisplayName("OpenAPI has contact information")
-  void hasContactInfo() {
+  @DisplayName("OpenAPI declares MIT without an unverified contact")
+  void hasVerifiedLicenseMetadata() {
     OpenAPI api = buildOpenAPI();
-    assertNotNull(api.getInfo().getContact());
-    assertEquals("PlacetoPay Payments Team", api.getInfo().getContact().getName());
+    assertNull(api.getInfo().getContact());
+    assertEquals("MIT", api.getInfo().getLicense().getName());
   }
 
   @Test

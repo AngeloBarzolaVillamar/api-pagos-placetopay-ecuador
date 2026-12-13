@@ -4,10 +4,10 @@ import java.time.Instant;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 
 /**
@@ -59,7 +59,8 @@ public class AuthenticateUseCase {
   public String execute(String username, String password) {
     if (configuredUsername.isBlank() || configuredPassword.isBlank()) {
       throw new IllegalStateException(
-          "Auth credentials not configured. Set AUTH_USERNAME and AUTH_PASSWORD environment variables.");
+          "Auth credentials not configured. Set AUTH_USERNAME and AUTH_PASSWORD environment"
+              + " variables.");
     }
     if (!configuredUsername.equals(username) || !configuredPassword.equals(password)) {
       throw new InvalidCredentialsException();

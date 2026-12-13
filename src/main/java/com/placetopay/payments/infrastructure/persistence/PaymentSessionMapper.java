@@ -1,8 +1,5 @@
 package com.placetopay.payments.infrastructure.persistence;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
 import com.placetopay.payments.domain.model.Dispersion;
 import com.placetopay.payments.domain.model.PaymentSession;
 import com.placetopay.payments.domain.model.PaymentStatus;
@@ -15,6 +12,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * MapStruct mapper for {@link PaymentSession} <-> {@link PaymentSessionEntity}.
@@ -35,7 +35,10 @@ public abstract class PaymentSessionMapper {
   @Mapping(target = "payerData", source = "payer", qualifiedByName = "personToJson")
   @Mapping(target = "recurringData", source = "recurring", qualifiedByName = "recurringToJson")
   @Mapping(target = "dispersionData", source = "dispersion", qualifiedByName = "dispersionToJson")
-  @Mapping(target = "subscriptionData", source = "subscription", qualifiedByName = "subscriptionToJson")
+  @Mapping(
+      target = "subscriptionData",
+      source = "subscription",
+      qualifiedByName = "subscriptionToJson")
   @Mapping(target = "rawRequest", constant = "{}")
   @Mapping(target = "rawResponse", ignore = true)
   public abstract PaymentSessionEntity toEntity(PaymentSession session);
@@ -48,7 +51,10 @@ public abstract class PaymentSessionMapper {
   @Mapping(target = "payer", source = "payerData", qualifiedByName = "jsonToPerson")
   @Mapping(target = "recurring", source = "recurringData", qualifiedByName = "jsonToRecurring")
   @Mapping(target = "dispersion", source = "dispersionData", qualifiedByName = "jsonToDispersion")
-  @Mapping(target = "subscription", source = "subscriptionData", qualifiedByName = "jsonToSubscription")
+  @Mapping(
+      target = "subscription",
+      source = "subscriptionData",
+      qualifiedByName = "jsonToSubscription")
   @Mapping(target = "transactions", ignore = true)
   public abstract PaymentSession toDomain(PaymentSessionEntity entity);
 

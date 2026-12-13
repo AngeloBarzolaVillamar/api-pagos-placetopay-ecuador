@@ -192,8 +192,7 @@ class E2ESandboxIntegrationTest {
 
     String responseBody = result.getResponse().getContentAsString();
     createdRequestId =
-        Long.parseLong(
-            responseBody.replaceAll(".*\"requestId\"\\s*:\\s*(\\d+).*", "$1"));
+        Long.parseLong(responseBody.replaceAll(".*\"requestId\"\\s*:\\s*(\\d+).*", "$1"));
 
     assertTrue(createdRequestId > 0, "requestId should be positive from sandbox");
 
@@ -202,10 +201,7 @@ class E2ESandboxIntegrationTest {
     assertEquals(createdRequestId, saved.get().getRequestId());
 
     System.out.println(
-        "[E2E] Created session: reference="
-            + createdReference
-            + ", requestId="
-            + createdRequestId);
+        "[E2E] Created session: reference=" + createdReference + ", requestId=" + createdRequestId);
   }
 
   @Test

@@ -98,7 +98,8 @@ class AutopaySessionControllerIntegrationTest {
   }
 
   @Test
-  @DisplayName("creates autopay session with FIXED recurring, persists session + autopay, returns 201")
+  @DisplayName(
+      "creates autopay session with FIXED recurring, persists session + autopay, returns 201")
   void createAutopaySessionFixedSuccess() throws Exception {
     wireMockServer.stubFor(
         WireMock.post(urlEqualTo("/autopay/session"))
@@ -155,7 +156,8 @@ class AutopaySessionControllerIntegrationTest {
         .andExpect(jsonPath("$.reference").value("AUTOPAY-IT-001"))
         .andExpect(jsonPath("$.status").value("PENDING"))
         .andExpect(
-            jsonPath("$.processUrl").value("https://checkout-test.placetopay.ec/session/500/autopay123"))
+            jsonPath("$.processUrl")
+                .value("https://checkout-test.placetopay.ec/session/500/autopay123"))
         .andExpect(header().exists("Location"));
 
     var savedSession = sessionRepository.findByMerchantReference("AUTOPAY-IT-001");
@@ -229,7 +231,8 @@ class AutopaySessionControllerIntegrationTest {
 
     var savedAutopays = autopayRepository.findByReference("AUTOPAY-IT-002");
     org.junit.jupiter.api.Assertions.assertEquals(1, savedAutopays.size());
-    org.junit.jupiter.api.Assertions.assertEquals("TOTAL_BALANCE", savedAutopays.get(0).getRecurringType());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "TOTAL_BALANCE", savedAutopays.get(0).getRecurringType());
     org.junit.jupiter.api.Assertions.assertEquals(15, savedAutopays.get(0).getDueDay());
   }
 
@@ -287,7 +290,8 @@ class AutopaySessionControllerIntegrationTest {
 
     var savedAutopays = autopayRepository.findByReference("AUTOPAY-IT-003");
     org.junit.jupiter.api.Assertions.assertEquals(1, savedAutopays.size());
-    org.junit.jupiter.api.Assertions.assertEquals("MINIMUM_BALANCE", savedAutopays.get(0).getRecurringType());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "MINIMUM_BALANCE", savedAutopays.get(0).getRecurringType());
     org.junit.jupiter.api.Assertions.assertEquals("W", savedAutopays.get(0).getPeriodicity());
     org.junit.jupiter.api.Assertions.assertEquals(2, savedAutopays.get(0).getInterval());
   }
@@ -517,9 +521,7 @@ class AutopaySessionControllerIntegrationTest {
     // Verify only one session was persisted
     var sessions = sessionRepository.findAll();
     long count =
-        sessions.stream()
-            .filter(s -> "AUTOPAY-IDEM-001".equals(s.getMerchantReference()))
-            .count();
+        sessions.stream().filter(s -> "AUTOPAY-IDEM-001".equals(s.getMerchantReference())).count();
     org.junit.jupiter.api.Assertions.assertEquals(1, count);
 
     // Verify PlacetoPay was called only once

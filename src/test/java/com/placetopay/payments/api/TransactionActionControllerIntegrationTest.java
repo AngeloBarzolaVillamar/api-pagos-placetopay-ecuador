@@ -178,24 +178,24 @@ class TransactionActionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Transaction reversed", "date": "2026-08-19T10:00:00-05:00"},
-                      "internalReference": 12345,
-                      "reference": "ORDER-TXN-ACTION",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": "AUTH123",
-                      "receipt": "R001",
-                      "refunded": true,
-                      "amount": {
-                        "from": {"currency": "USD", "total": 100.00},
-                        "to": {"currency": "USD", "total": 100.00},
-                        "factor": 1
-                      }
-                    }
-                    """)));
+{
+  "status": {"status": "APPROVED", "reason": "00", "message": "Transaction reversed", "date": "2026-08-19T10:00:00-05:00"},
+  "internalReference": 12345,
+  "reference": "ORDER-TXN-ACTION",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": "AUTH123",
+  "receipt": "R001",
+  "refunded": true,
+  "amount": {
+    "from": {"currency": "USD", "total": 100.00},
+    "to": {"currency": "USD", "total": 100.00},
+    "factor": 1
+  }
+}
+""")));
 
     mockMvc
         .perform(
@@ -224,24 +224,24 @@ class TransactionActionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Checkout completed", "date": "2026-08-19T11:00:00-05:00"},
-                      "internalReference": 12346,
-                      "reference": "ORDER-TXN-ACTION",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": "AUTH456",
-                      "receipt": "R002",
-                      "refunded": false,
-                      "amount": {
-                        "from": {"currency": "USD", "total": 200.00},
-                        "to": {"currency": "USD", "total": 200.00},
-                        "factor": 1
-                      }
-                    }
-                    """)));
+{
+  "status": {"status": "APPROVED", "reason": "00", "message": "Checkout completed", "date": "2026-08-19T11:00:00-05:00"},
+  "internalReference": 12346,
+  "reference": "ORDER-TXN-ACTION",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": "AUTH456",
+  "receipt": "R002",
+  "refunded": false,
+  "amount": {
+    "from": {"currency": "USD", "total": 200.00},
+    "to": {"currency": "USD", "total": 200.00},
+    "factor": 1
+  }
+}
+""")));
 
     String requestBody =
         """
@@ -281,24 +281,24 @@ class TransactionActionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Reauthorization completed", "date": "2026-08-19T12:00:00-05:00"},
-                      "internalReference": 12347,
-                      "reference": "ORDER-TXN-ACTION",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": "AUTH789",
-                      "receipt": "R003",
-                      "refunded": false,
-                      "amount": {
-                        "from": {"currency": "USD", "total": 150.00},
-                        "to": {"currency": "USD", "total": 150.00},
-                        "factor": 1
-                      }
-                    }
-                    """)));
+{
+  "status": {"status": "APPROVED", "reason": "00", "message": "Reauthorization completed", "date": "2026-08-19T12:00:00-05:00"},
+  "internalReference": 12347,
+  "reference": "ORDER-TXN-ACTION",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": "AUTH789",
+  "receipt": "R003",
+  "refunded": false,
+  "amount": {
+    "from": {"currency": "USD", "total": 150.00},
+    "to": {"currency": "USD", "total": 150.00},
+    "factor": 1
+  }
+}
+""")));
 
     String requestBody =
         """
@@ -337,24 +337,24 @@ class TransactionActionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Transaction confirmed", "date": "2026-08-19T13:00:00-05:00"},
-                      "internalReference": 12348,
-                      "reference": "ORDER-TXN-ACTION",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": "AUTHCONF",
-                      "receipt": "R004",
-                      "refunded": false,
-                      "amount": {
-                        "from": {"currency": "USD", "total": 100.00},
-                        "to": {"currency": "USD", "total": 100.00},
-                        "factor": 1
-                      }
-                    }
-                    """)));
+{
+  "status": {"status": "APPROVED", "reason": "00", "message": "Transaction confirmed", "date": "2026-08-19T13:00:00-05:00"},
+  "internalReference": 12348,
+  "reference": "ORDER-TXN-ACTION",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": "AUTHCONF",
+  "receipt": "R004",
+  "refunded": false,
+  "amount": {
+    "from": {"currency": "USD", "total": 100.00},
+    "to": {"currency": "USD", "total": 100.00},
+    "factor": 1
+  }
+}
+""")));
 
     mockMvc
         .perform(
@@ -382,24 +382,24 @@ class TransactionActionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "REJECTED", "reason": "MC", "message": "Transaction cancelled by merchant", "date": "2026-08-19T14:00:00-05:00"},
-                      "internalReference": 12349,
-                      "reference": "ORDER-TXN-ACTION",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": "AUTHCANCEL",
-                      "receipt": "R005",
-                      "refunded": false,
-                      "amount": {
-                        "from": {"currency": "USD", "total": 100.00},
-                        "to": {"currency": "USD", "total": 100.00},
-                        "factor": 1
-                      }
-                    }
-                    """)));
+{
+  "status": {"status": "REJECTED", "reason": "MC", "message": "Transaction cancelled by merchant", "date": "2026-08-19T14:00:00-05:00"},
+  "internalReference": 12349,
+  "reference": "ORDER-TXN-ACTION",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": "AUTHCANCEL",
+  "receipt": "R005",
+  "refunded": false,
+  "amount": {
+    "from": {"currency": "USD", "total": 100.00},
+    "to": {"currency": "USD", "total": 100.00},
+    "factor": 1
+  }
+}
+""")));
 
     mockMvc
         .perform(
@@ -498,20 +498,20 @@ class TransactionActionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "FAILED", "reason": "request_not_valid", "message": "The action [reverse] is not supported for this session", "date": "2026-08-19T15:00:00-05:00"},
-                      "internalReference": 12351,
-                      "reference": "ORDER-TXN-ACTION",
-                      "paymentMethod": "visa",
-                      "paymentMethodName": "Visa",
-                      "issuerName": "Test Bank",
-                      "franchise": "PS_VS",
-                      "authorization": null,
-                      "receipt": "R006",
-                      "refunded": false,
-                      "amount": null
-                    }
-                    """)));
+{
+  "status": {"status": "FAILED", "reason": "request_not_valid", "message": "The action [reverse] is not supported for this session", "date": "2026-08-19T15:00:00-05:00"},
+  "internalReference": 12351,
+  "reference": "ORDER-TXN-ACTION",
+  "paymentMethod": "visa",
+  "paymentMethodName": "Visa",
+  "issuerName": "Test Bank",
+  "franchise": "PS_VS",
+  "authorization": null,
+  "receipt": "R006",
+  "refunded": false,
+  "amount": null
+}
+""")));
 
     mockMvc
         .perform(

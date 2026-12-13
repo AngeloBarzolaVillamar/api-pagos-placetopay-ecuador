@@ -78,9 +78,7 @@ public record CreateSessionApiRequest(
   public record DispersionRequest(
       @NotBlank(message = "dispersion.agreement is required") String agreement,
       @NotBlank(message = "dispersion.agreementType is required") String agreementType,
-      @NotNull(message = "dispersion.amount is required")
-          @Valid
-          DispersionAmountRequest amount) {}
+      @NotNull(message = "dispersion.amount is required") @Valid DispersionAmountRequest amount) {}
 
   /**
    * Amount for a dispersion entry.

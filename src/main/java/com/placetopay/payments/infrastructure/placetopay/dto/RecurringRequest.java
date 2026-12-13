@@ -13,7 +13,4 @@ import java.time.LocalDate;
  * @see <a href="https://docs.placetopay.dev/en/checkout/api/reference/session#create-a-session">PlacetoPay Create Session</a>
  */
 public record RecurringRequest(
-    String periodicity,
-    Integer interval,
-    Integer maxPeriods,
-    LocalDate dueDate) {}
+    String periodicity, Integer interval, Integer maxPeriods, LocalDate dueDate) {}

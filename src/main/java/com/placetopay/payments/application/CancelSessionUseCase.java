@@ -29,8 +29,7 @@ public class CancelSessionUseCase {
   private final PaymentSessionPort sessionPort;
   private final CheckoutGateway checkoutGateway;
 
-  public CancelSessionUseCase(
-      PaymentSessionPort sessionPort, CheckoutGateway checkoutGateway) {
+  public CancelSessionUseCase(PaymentSessionPort sessionPort, CheckoutGateway checkoutGateway) {
     this.sessionPort = sessionPort;
     this.checkoutGateway = checkoutGateway;
   }
@@ -81,8 +80,12 @@ public class CancelSessionUseCase {
     session =
         session.withStatus(
             newStatus,
-            gatewayResult.sessionReason() != null ? gatewayResult.sessionReason() : gatewayResult.reason(),
-            gatewayResult.sessionMessage() != null ? gatewayResult.sessionMessage() : gatewayResult.message(),
+            gatewayResult.sessionReason() != null
+                ? gatewayResult.sessionReason()
+                : gatewayResult.reason(),
+            gatewayResult.sessionMessage() != null
+                ? gatewayResult.sessionMessage()
+                : gatewayResult.message(),
             statusDate,
             session.paymentMethod());
     session = sessionPort.save(session);

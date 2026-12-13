@@ -17,5 +17,4 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record RateLimitProperties(
     @DefaultValue("10") int maxRequests,
     @DefaultValue("60") int windowSeconds,
-    @DefaultValue("true") boolean enabled) {
-}
+    @DefaultValue("true") boolean enabled) {}

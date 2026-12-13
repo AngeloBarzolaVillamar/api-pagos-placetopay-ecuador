@@ -320,11 +320,13 @@ class AuditInterceptorIntegrationTest {
     String responseBody = auditEntries.get(0).getResponseBody();
     org.junit.jupiter.api.Assertions.assertNotNull(responseBody);
     org.junit.jupiter.api.Assertions.assertTrue(
-        responseBody.contains("requestId"), "response body should contain requestId, was: " + responseBody);
+        responseBody.contains("requestId"),
+        "response body should contain requestId, was: " + responseBody);
     org.junit.jupiter.api.Assertions.assertTrue(
         responseBody.contains("102"), "response body should contain 102, was: " + responseBody);
     org.junit.jupiter.api.Assertions.assertTrue(
-        responseBody.contains("processUrl"), "response body should contain processUrl, was: " + responseBody);
+        responseBody.contains("processUrl"),
+        "response body should contain processUrl, was: " + responseBody);
   }
 
   @Test
@@ -444,32 +446,32 @@ class AuditInterceptorIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 500,
-                      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-20T10:00:00-05:00"},
-                      "request": {},
-                      "payment": [
-                        {
-                          "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-20T10:00:00-05:00"},
-                          "internalReference": 50001,
-                          "reference": "AUDIT-TOKEN-REDACT",
-                          "paymentMethod": "visa",
-                          "paymentMethodName": "Visa",
-                          "issuerName": "Test Bank",
-                          "franchise": "PS_VS",
-                          "authorization": "AUTH-500",
-                          "receipt": "R-500",
-                          "refunded": false,
-                          "amount": {
-                            "from": {"currency": "USD", "total": 50.00},
-                            "to": {"currency": "USD", "total": 50.00},
-                            "factor": 1
-                          }
-                        }
-                      ],
-                      "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 500,
+  "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-20T10:00:00-05:00"},
+  "request": {},
+  "payment": [
+    {
+      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-20T10:00:00-05:00"},
+      "internalReference": 50001,
+      "reference": "AUDIT-TOKEN-REDACT",
+      "paymentMethod": "visa",
+      "paymentMethodName": "Visa",
+      "issuerName": "Test Bank",
+      "franchise": "PS_VS",
+      "authorization": "AUTH-500",
+      "receipt": "R-500",
+      "refunded": false,
+      "amount": {
+        "from": {"currency": "USD", "total": 50.00},
+        "to": {"currency": "USD", "total": 50.00},
+        "factor": 1
+      }
+    }
+  ],
+  "subscription": null
+}
+""")));
 
     String requestBody =
         """
@@ -483,7 +485,8 @@ class AuditInterceptorIntegrationTest {
           "userAgent": "TestAgent/1.0",
           "locale": "es_EC"
         }
-        """.formatted(token);
+        """
+            .formatted(token);
 
     mockMvc
         .perform(

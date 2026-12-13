@@ -8,12 +8,12 @@ import com.placetopay.payments.domain.model.SubscriptionDetails;
 import com.placetopay.payments.infrastructure.placetopay.dto.CancelSessionResponse;
 import com.placetopay.payments.infrastructure.placetopay.dto.CollectRequest;
 import com.placetopay.payments.infrastructure.placetopay.dto.CollectResponse;
-import com.placetopay.payments.infrastructure.placetopay.dto.InstrumentInvalidateRequest;
-import com.placetopay.payments.infrastructure.placetopay.dto.InvalidateResponse;
 import com.placetopay.payments.infrastructure.placetopay.dto.CreateSessionRequest;
 import com.placetopay.payments.infrastructure.placetopay.dto.CreateSessionResponse;
 import com.placetopay.payments.infrastructure.placetopay.dto.DispersionRequest;
+import com.placetopay.payments.infrastructure.placetopay.dto.InstrumentInvalidateRequest;
 import com.placetopay.payments.infrastructure.placetopay.dto.InstrumentTokenRequest;
+import com.placetopay.payments.infrastructure.placetopay.dto.InvalidateResponse;
 import com.placetopay.payments.infrastructure.placetopay.dto.NameValuePairDto;
 import com.placetopay.payments.infrastructure.placetopay.dto.PayerDto;
 import com.placetopay.payments.infrastructure.placetopay.dto.PaymentInformation;
@@ -165,8 +165,7 @@ public class PlacetoPayGatewayAdapter implements CheckoutGateway {
   }
 
   @Override
-  public CollectWithTokenResult collectWithToken(
-      CheckoutGateway.CollectWithTokenRequest request) {
+  public CollectWithTokenResult collectWithToken(CheckoutGateway.CollectWithTokenRequest request) {
     PayerDto payer =
         new PayerDto(
             request.payerDocument(),
@@ -230,8 +229,7 @@ public class PlacetoPayGatewayAdapter implements CheckoutGateway {
   }
 
   @Override
-  public InvalidateTokenResult invalidateToken(
-      CheckoutGateway.InvalidateTokenRequest request) {
+  public InvalidateTokenResult invalidateToken(CheckoutGateway.InvalidateTokenRequest request) {
     InstrumentTokenRequest instrument =
         new InstrumentTokenRequest(new InstrumentTokenRequest.TokenHolder(request.token()));
 
@@ -358,10 +356,7 @@ public class PlacetoPayGatewayAdapter implements CheckoutGateway {
       return null;
     }
     return new RecurringRequest(
-        recurring.periodicity(),
-        recurring.interval(),
-        recurring.maxPeriods(),
-        recurring.dueDate());
+        recurring.periodicity(), recurring.interval(), recurring.maxPeriods(), recurring.dueDate());
   }
 
   private List<DispersionRequest> toApiDispersion(List<Dispersion> dispersion) {

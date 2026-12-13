@@ -32,7 +32,8 @@ public record CollectWithTokenApiRequest(
     @NotBlank(message = "Reference is required") @Size(max = 64) String reference,
     String description,
     @NotBlank(message = "Currency is required") @Size(min = 3, max = 3) String currency,
-    @NotNull(message = "Amount is required") @DecimalMin(value = "0.01", message = "Amount must be a positive value")
+    @NotNull(message = "Amount is required")
+        @DecimalMin(value = "0.01", message = "Amount must be a positive value")
         BigDecimal amount,
     String payerName,
     String payerSurname,

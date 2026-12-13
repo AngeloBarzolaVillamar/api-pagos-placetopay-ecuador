@@ -2,10 +2,10 @@ package com.placetopay.payments.application;
 
 import com.placetopay.payments.application.dto.HandleNotificationResult;
 import com.placetopay.payments.domain.gateway.EventPublisherPort;
+import com.placetopay.payments.domain.gateway.SignatureValidatorPort;
 import com.placetopay.payments.domain.model.DomainEvent;
 import com.placetopay.payments.domain.model.PaymentSession;
 import com.placetopay.payments.domain.model.PaymentStatus;
-import com.placetopay.payments.domain.gateway.SignatureValidatorPort;
 import com.placetopay.payments.domain.repository.PaymentSessionPort;
 import com.placetopay.payments.domain.repository.WebhookLogPort;
 import com.placetopay.payments.infrastructure.config.PaymentMetrics;
@@ -70,8 +70,7 @@ public class HandleNotificationUseCase {
     String statusDateStr = status != null ? status.date() : null;
 
     boolean valid =
-        signatureValidator.validate(
-            requestId, statusStr, statusDateStr, notification.signature());
+        signatureValidator.validate(requestId, statusStr, statusDateStr, notification.signature());
 
     OffsetDateTime parsedStatusDate = parseStatusDate(statusDateStr);
 
@@ -82,8 +81,14 @@ public class HandleNotificationUseCase {
           notification.reference());
       paymentMetrics.recordWebhookNotification("invalid");
       saveWebhookLog(
-          notification, rawPayload, false, false,
-          statusStr, statusReason, statusMessage, parsedStatusDate);
+          notification,
+          rawPayload,
+          false,
+          false,
+          statusStr,
+          statusReason,
+          statusMessage,
+          parsedStatusDate);
       throw new InvalidSignatureException(requestId);
     }
 
@@ -119,8 +124,14 @@ public class HandleNotificationUseCase {
     }
 
     saveWebhookLog(
-        notification, rawPayload, true, processed,
-        statusStr, statusReason, statusMessage, parsedStatusDate);
+        notification,
+        rawPayload,
+        true,
+        processed,
+        statusStr,
+        statusReason,
+        statusMessage,
+        parsedStatusDate);
 
     return new HandleNotificationResult(
         requestId, notification.reference(), statusStr, processed, sessionStatus);
@@ -238,5 +249,4 @@ public class HandleNotificationUseCase {
       }
     }
   }
-
 }

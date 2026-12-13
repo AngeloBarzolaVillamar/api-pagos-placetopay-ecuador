@@ -50,7 +50,8 @@ public class RestClientConfig {
 
   @Bean
   public RestClient placetopayAutopayRestClient(
-      @Value("${placetopay.autopay-base-url:https://api-test.placetopay.com}") String autopayBaseUrl,
+      @Value("${placetopay.autopay-base-url:https://api-test.placetopay.com}")
+          String autopayBaseUrl,
       @Value("${placetopay.connect-timeout:5000}") int connectTimeout,
       @Value("${placetopay.read-timeout:10000}") int readTimeout,
       AuditInterceptor auditInterceptor) {

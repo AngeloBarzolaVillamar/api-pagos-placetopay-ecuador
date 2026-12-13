@@ -147,7 +147,8 @@ class MetricsIntegrationTest {
     mockMvc
         .perform(get("/actuator/metrics"))
         .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith("application/vnd.spring-boot.actuator.v3+json"));
+        .andExpect(
+            content().contentTypeCompatibleWith("application/vnd.spring-boot.actuator.v3+json"));
   }
 
   @Test
@@ -194,8 +195,10 @@ class MetricsIntegrationTest {
 
     Counter counter =
         meterRegistry.find("payments.sessions.created").tag("type", "PAYMENT").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter, "Counter payments.sessions.created{type=PAYMENT} should exist");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 1.0, "Counter should have incremented by at least 1");
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter, "Counter payments.sessions.created{type=PAYMENT} should exist");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 1.0, "Counter should have incremented by at least 1");
   }
 
   @Test
@@ -251,8 +254,10 @@ class MetricsIntegrationTest {
         .andExpect(status().isCreated());
 
     Counter counter = meterRegistry.find("payments.autopay.sessions.created").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter, "Counter payments.autopay.sessions.created should exist");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 1.0, "Counter should have incremented by at least 1");
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter, "Counter payments.autopay.sessions.created should exist");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 1.0, "Counter should have incremented by at least 1");
   }
 
   @Test
@@ -289,12 +294,15 @@ class MetricsIntegrationTest {
 
     Counter counter =
         meterRegistry.find("payments.webhook.notifications").tag("status", "approved").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter, "Counter payments.webhook.notifications{status=approved} should exist");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 1.0, "Counter should have incremented by at least 1");
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter, "Counter payments.webhook.notifications{status=approved} should exist");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 1.0, "Counter should have incremented by at least 1");
   }
 
   @Test
-  @DisplayName("webhook with invalid signature increments payments.webhook.notifications{status=invalid}")
+  @DisplayName(
+      "webhook with invalid signature increments payments.webhook.notifications{status=invalid}")
   void webhookInvalidSignatureIncrementsCounter() throws Exception {
     String payload =
         """
@@ -320,12 +328,15 @@ class MetricsIntegrationTest {
 
     Counter counter =
         meterRegistry.find("payments.webhook.notifications").tag("status", "invalid").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter, "Counter payments.webhook.notifications{status=invalid} should exist");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 1.0, "Counter should have incremented by at least 1");
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter, "Counter payments.webhook.notifications{status=invalid} should exist");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 1.0, "Counter should have incremented by at least 1");
   }
 
   @Test
-  @DisplayName("webhook for unknown requestId increments payments.webhook.notifications{status=unknown}")
+  @DisplayName(
+      "webhook for unknown requestId increments payments.webhook.notifications{status=unknown}")
   void webhookUnknownRequestIdIncrementsCounter() throws Exception {
     String status = "APPROVED";
     String date = "2026-08-20T14:00:00-05:00";
@@ -356,8 +367,10 @@ class MetricsIntegrationTest {
 
     Counter counter =
         meterRegistry.find("payments.webhook.notifications").tag("status", "unknown").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter, "Counter payments.webhook.notifications{status=unknown} should exist");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 1.0, "Counter should have incremented by at least 1");
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter, "Counter payments.webhook.notifications{status=unknown} should exist");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 1.0, "Counter should have incremented by at least 1");
   }
 
   @Test
@@ -405,10 +418,11 @@ class MetricsIntegrationTest {
     // Verify the counter was registered in the MeterRegistry
     Counter counter =
         meterRegistry.find("payments.sessions.created").tag("type", "PAYMENT").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter,
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter,
         "Counter payments.sessions.created{type=PAYMENT} should be registered in MeterRegistry");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 1.0,
-        "Counter should have been incremented");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 1.0, "Counter should have been incremented");
 
     // Verify /actuator/prometheus returns 200 with text/plain content
     String prometheusOutput =
@@ -420,10 +434,10 @@ class MetricsIntegrationTest {
             .getResponse()
             .getContentAsString();
 
-    org.junit.jupiter.api.Assertions.assertFalse(prometheusOutput.isBlank(),
-        "Prometheus output should not be blank");
-    org.junit.jupiter.api.Assertions.assertTrue(prometheusOutput.contains("# HELP"),
-        "Prometheus output should contain # HELP metadata");
+    org.junit.jupiter.api.Assertions.assertFalse(
+        prometheusOutput.isBlank(), "Prometheus output should not be blank");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        prometheusOutput.contains("# HELP"), "Prometheus output should contain # HELP metadata");
   }
 
   @Test
@@ -474,10 +488,10 @@ class MetricsIntegrationTest {
 
     Counter counter =
         meterRegistry.find("payments.sessions.created").tag("type", "PAYMENT").counter();
-    org.junit.jupiter.api.Assertions.assertNotNull(counter,
-        "Counter payments.sessions.created{type=PAYMENT} should exist");
-    org.junit.jupiter.api.Assertions.assertTrue(counter.count() >= 3.0,
-        "Counter should reflect at least 3 session creations");
+    org.junit.jupiter.api.Assertions.assertNotNull(
+        counter, "Counter payments.sessions.created{type=PAYMENT} should exist");
+    org.junit.jupiter.api.Assertions.assertTrue(
+        counter.count() >= 3.0, "Counter should reflect at least 3 session creations");
   }
 
   // --- Helper methods ---

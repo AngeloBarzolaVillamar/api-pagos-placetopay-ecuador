@@ -1,7 +1,5 @@
 package com.placetopay.payments.infrastructure.placetopay.dto;
 
-import java.math.BigDecimal;
-
 /**
  * Dispersion entry for the PlacetoPay API payment request.
  *
@@ -11,7 +9,4 @@ import java.math.BigDecimal;
  *
  * @see <a href="https://docs.placetopay.dev/en/checkout/api/reference/session#create-a-session">PlacetoPay Create Session</a>
  */
-public record DispersionRequest(
-    String agreement,
-    String agreementType,
-    PlacetoPayAmount amount) {}
+public record DispersionRequest(String agreement, String agreementType, PlacetoPayAmount amount) {}

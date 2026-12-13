@@ -368,9 +368,7 @@ class PaymentSessionControllerIntegrationTest {
     // Verify only one session was persisted
     var sessions = sessionRepository.findAll();
     long count =
-        sessions.stream()
-            .filter(s -> "ORDER-IDEM-001".equals(s.getMerchantReference()))
-            .count();
+        sessions.stream().filter(s -> "ORDER-IDEM-001".equals(s.getMerchantReference())).count();
     org.junit.jupiter.api.Assertions.assertEquals(1, count);
 
     // Verify PlacetoPay was called only once
@@ -460,40 +458,41 @@ class PaymentSessionControllerIntegrationTest {
   @Test
   @DisplayName("GET PENDING session refreshes from PlacetoPay and returns 200")
   void getSessionPendingRefreshesFromGateway() throws Exception {
-    insertSession("ORDER-GET-001", 99L, "PENDING", "https://checkout-test.placetopay.ec/session/99/abc");
+    insertSession(
+        "ORDER-GET-001", 99L, "PENDING", "https://checkout-test.placetopay.ec/session/99/abc");
 
     wireMockServer.stubFor(
         WireMock.post(urlEqualTo("/api/session/99"))
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 99,
-                      "status": {
-                        "status": "APPROVED",
-                        "reason": "00",
-                        "message": "Approved",
-                        "date": "2026-08-18T11:00:00-05:00"
-                      },
-                      "request": null,
-                      "payment": [
-                        {
-                          "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-18T11:00:00-05:00"},
-                          "internalReference": 12345,
-                          "reference": "ORDER-GET-001",
-                          "paymentMethod": "visa",
-                          "paymentMethodName": "Visa",
-                          "issuerName": "Banco Pichincha",
-                          "franchise": "PS_VS",
-                          "authorization": "AUTH123",
-                          "receipt": "R001",
-                          "refunded": false,
-                          "amount": null
-                        }
-                      ],
-                      "subscription": null
-                    }
-                    """)));
+{
+  "requestId": 99,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "Approved",
+    "date": "2026-08-18T11:00:00-05:00"
+  },
+  "request": null,
+  "payment": [
+    {
+      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-18T11:00:00-05:00"},
+      "internalReference": 12345,
+      "reference": "ORDER-GET-001",
+      "paymentMethod": "visa",
+      "paymentMethodName": "Visa",
+      "issuerName": "Banco Pichincha",
+      "franchise": "PS_VS",
+      "authorization": "AUTH123",
+      "receipt": "R001",
+      "refunded": false,
+      "amount": null
+    }
+  ],
+  "subscription": null
+}
+""")));
 
     mockMvc
         .perform(
@@ -516,7 +515,8 @@ class PaymentSessionControllerIntegrationTest {
   @Test
   @DisplayName("GET APPROVED session returns from DB without calling PlacetoPay")
   void getSessionApprovedReturnsFromDb() throws Exception {
-    insertSession("ORDER-GET-002", 100L, "APPROVED", "https://checkout-test.placetopay.ec/session/100/xyz");
+    insertSession(
+        "ORDER-GET-002", 100L, "APPROVED", "https://checkout-test.placetopay.ec/session/100/xyz");
 
     mockMvc
         .perform(
@@ -528,8 +528,7 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.requestId").value(100));
 
     // Verify PlacetoPay was NOT called for query
-    wireMockServer.verify(
-        0, postRequestedFor(urlEqualTo("/api/session/100")));
+    wireMockServer.verify(0, postRequestedFor(urlEqualTo("/api/session/100")));
   }
 
   @Test
@@ -559,7 +558,8 @@ class PaymentSessionControllerIntegrationTest {
   @Test
   @DisplayName("POST cancel PENDING session calls PlacetoPay and returns 200 with REJECTED status")
   void cancelPendingSessionSuccess() throws Exception {
-    insertSession("ORDER-CANCEL-001", 55L, "PENDING", "https://checkout-test.placetopay.ec/session/55/abc");
+    insertSession(
+        "ORDER-CANCEL-001", 55L, "PENDING", "https://checkout-test.placetopay.ec/session/55/abc");
 
     wireMockServer.stubFor(
         WireMock.post(urlEqualTo("/api/session/55/cancel"))
@@ -607,7 +607,8 @@ class PaymentSessionControllerIntegrationTest {
   @Test
   @DisplayName("POST cancel non-pending session returns 409")
   void cancelNonPendingReturns409() throws Exception {
-    insertSession("ORDER-CANCEL-002", 66L, "APPROVED", "https://checkout-test.placetopay.ec/session/66/xyz");
+    insertSession(
+        "ORDER-CANCEL-002", 66L, "APPROVED", "https://checkout-test.placetopay.ec/session/66/xyz");
 
     mockMvc
         .perform(
@@ -620,8 +621,7 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.currentStatus").value("APPROVED"));
 
     // Verify PlacetoPay was NOT called for cancel
-    wireMockServer.verify(
-        0, postRequestedFor(urlEqualTo("/api/session/66/cancel")));
+    wireMockServer.verify(0, postRequestedFor(urlEqualTo("/api/session/66/cancel")));
   }
 
   @Test
@@ -649,7 +649,8 @@ class PaymentSessionControllerIntegrationTest {
   @Test
   @DisplayName("POST cancel when PlacetoPay returns FAILED status returns 502")
   void cancelGatewayRejects() throws Exception {
-    insertSession("ORDER-CANCEL-FAIL", 77L, "PENDING", "https://checkout-test.placetopay.ec/session/77/abc");
+    insertSession(
+        "ORDER-CANCEL-FAIL", 77L, "PENDING", "https://checkout-test.placetopay.ec/session/77/abc");
 
     wireMockServer.stubFor(
         WireMock.post(urlEqualTo("/api/session/77/cancel"))
@@ -695,8 +696,7 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.title").value("Gateway Error"));
 
     // Verify PlacetoPay was NOT called
-    wireMockServer.verify(
-        0, postRequestedFor(urlPathMatching("/api/session/.*/cancel")));
+    wireMockServer.verify(0, postRequestedFor(urlPathMatching("/api/session/.*/cancel")));
   }
 
   // ─── Sprint 4: Partial, Recurring, Dispersion ───
@@ -957,7 +957,8 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.reference").value("ORDER-CHECKIN-001"))
         .andExpect(jsonPath("$.status").value("PENDING"))
         .andExpect(
-            jsonPath("$.processUrl").value("https://checkout-test.placetopay.ec/session/500/checkin"));
+            jsonPath("$.processUrl")
+                .value("https://checkout-test.placetopay.ec/session/500/checkin"));
 
     var saved = sessionRepository.findByMerchantReference("ORDER-CHECKIN-001");
     org.junit.jupiter.api.Assertions.assertTrue(saved.isPresent());
@@ -1050,7 +1051,9 @@ class PaymentSessionControllerIntegrationTest {
   // ─── Sprint 6: Subscription sessions ───
 
   @Test
-  @DisplayName("creates subscription session with subscription.reference, persists subscriptionData, returns 201")
+  @DisplayName(
+      "creates subscription session with subscription.reference, persists subscriptionData, returns"
+          + " 201")
   void createSubscriptionSessionSuccess() throws Exception {
     wireMockServer.stubFor(
         WireMock.post(urlEqualTo("/api/session"))
@@ -1103,7 +1106,8 @@ class PaymentSessionControllerIntegrationTest {
     var saved = sessionRepository.findByMerchantReference("ORDER-SUB-001");
     org.junit.jupiter.api.Assertions.assertTrue(saved.isPresent());
     org.junit.jupiter.api.Assertions.assertNotNull(saved.get().getSubscriptionData());
-    org.junit.jupiter.api.Assertions.assertTrue(saved.get().getSubscriptionData().contains("SUB-REF-001"));
+    org.junit.jupiter.api.Assertions.assertTrue(
+        saved.get().getSubscriptionData().contains("SUB-REF-001"));
 
     // Verify PlacetoPay received the subscription block in the request
     wireMockServer.verify(
@@ -1147,13 +1151,21 @@ class PaymentSessionControllerIntegrationTest {
   }
 
   @Test
-  @DisplayName("GET PENDING subscription session refreshes from PlacetoPay, persists subscription token, returns 200 with subscriptions array")
+  @DisplayName(
+      "GET PENDING subscription session refreshes from PlacetoPay, persists subscription token,"
+          + " returns 200 with subscriptions array")
   void getSubscriptionSessionRefreshesAndPersistsToken() throws Exception {
-    insertSession("ORDER-SUB-GET-001", 700L, "PENDING", "https://checkout-test.placetopay.ec/session/700/sub");
+    insertSession(
+        "ORDER-SUB-GET-001",
+        700L,
+        "PENDING",
+        "https://checkout-test.placetopay.ec/session/700/sub");
 
     // Mark the session as having subscriptionData so GetPaymentSessionUseCase queries subscriptions
-    var sessionEntity = sessionRepository.findByMerchantReference("ORDER-SUB-GET-001").orElseThrow();
-    sessionEntity.setSubscriptionData("{\"reference\":\"SUB-REF-GET-001\",\"description\":\"Test sub\"}");
+    var sessionEntity =
+        sessionRepository.findByMerchantReference("ORDER-SUB-GET-001").orElseThrow();
+    sessionEntity.setSubscriptionData(
+        "{\"reference\":\"SUB-REF-GET-001\",\"description\":\"Test sub\"}");
     sessionRepository.save(sessionEntity);
 
     wireMockServer.stubFor(
@@ -1161,36 +1173,36 @@ class PaymentSessionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 700,
-                      "status": {
-                        "status": "APPROVED",
-                        "reason": "00",
-                        "message": "Approved",
-                        "date": "2026-08-19T11:00:00-05:00"
-                      },
-                      "request": null,
-                      "payment": null,
-                      "subscription": {
-                        "status": {
-                          "status": "OK",
-                          "reason": "00",
-                          "message": "Subscription tokenized",
-                          "date": "2026-08-19T11:00:00-05:00"
-                        },
-                        "type": "token",
-                        "instrument": [
-                          {"keyword": "token", "value": "a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a", "displayOn": "none"},
-                          {"keyword": "subtoken", "value": "8740257204881111", "displayOn": "none"},
-                          {"keyword": "franchise", "value": "visa", "displayOn": "none"},
-                          {"keyword": "franchiseName", "value": "Visa", "displayOn": "none"},
-                          {"keyword": "issuerName", "value": "JPMORGAN CHASE BANK, N.A.", "displayOn": "none"},
-                          {"keyword": "lastDigits", "value": "1111", "displayOn": "none"},
-                          {"keyword": "validUntil", "value": "2029-12-31", "displayOn": "none"}
-                        ]
-                      }
-                    }
-                    """)));
+{
+  "requestId": 700,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "Approved",
+    "date": "2026-08-19T11:00:00-05:00"
+  },
+  "request": null,
+  "payment": null,
+  "subscription": {
+    "status": {
+      "status": "OK",
+      "reason": "00",
+      "message": "Subscription tokenized",
+      "date": "2026-08-19T11:00:00-05:00"
+    },
+    "type": "token",
+    "instrument": [
+      {"keyword": "token", "value": "a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a", "displayOn": "none"},
+      {"keyword": "subtoken", "value": "8740257204881111", "displayOn": "none"},
+      {"keyword": "franchise", "value": "visa", "displayOn": "none"},
+      {"keyword": "franchiseName", "value": "Visa", "displayOn": "none"},
+      {"keyword": "issuerName", "value": "JPMORGAN CHASE BANK, N.A.", "displayOn": "none"},
+      {"keyword": "lastDigits", "value": "1111", "displayOn": "none"},
+      {"keyword": "validUntil", "value": "2029-12-31", "displayOn": "none"}
+    ]
+  }
+}
+""")));
 
     mockMvc
         .perform(
@@ -1201,7 +1213,9 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.status").value("APPROVED"))
         .andExpect(jsonPath("$.requestId").value(700))
         .andExpect(jsonPath("$.subscriptions").exists())
-        .andExpect(jsonPath("$.subscriptions[0].token").value("a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a"))
+        .andExpect(
+            jsonPath("$.subscriptions[0].token")
+                .value("a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a"))
         .andExpect(jsonPath("$.subscriptions[0].subtoken").value("8740257204881111"))
         .andExpect(jsonPath("$.subscriptions[0].franchise").value("visa"))
         .andExpect(jsonPath("$.subscriptions[0].lastDigits").value("1111"));
@@ -1209,7 +1223,8 @@ class PaymentSessionControllerIntegrationTest {
     // Verify subscription was persisted in payment_subscription table
     var subs = subscriptionRepository.findByPaymentSessionId(sessionEntity.getId());
     org.junit.jupiter.api.Assertions.assertEquals(1, subs.size());
-    org.junit.jupiter.api.Assertions.assertEquals("a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a", subs.get(0).getToken());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "a3bfc8e2afb9ac5583922eccd6d2061c1b0592b099f04e352a894f37ae51cf1a", subs.get(0).getToken());
     org.junit.jupiter.api.Assertions.assertEquals("visa", subs.get(0).getFranchise());
     org.junit.jupiter.api.Assertions.assertEquals("1111", subs.get(0).getLastDigits());
 
@@ -1220,9 +1235,15 @@ class PaymentSessionControllerIntegrationTest {
   }
 
   @Test
-  @DisplayName("GET APPROVED subscription session returns from DB with subscriptions array (empty if none persisted)")
+  @DisplayName(
+      "GET APPROVED subscription session returns from DB with subscriptions array (empty if none"
+          + " persisted)")
   void getApprovedSubscriptionSessionReturnsFromDb() throws Exception {
-    insertSession("ORDER-SUB-GET-002", 800L, "APPROVED", "https://checkout-test.placetopay.ec/session/800/sub");
+    insertSession(
+        "ORDER-SUB-GET-002",
+        800L,
+        "APPROVED",
+        "https://checkout-test.placetopay.ec/session/800/sub");
 
     mockMvc
         .perform(
@@ -1235,14 +1256,14 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.subscriptions").isEmpty());
 
     // Verify PlacetoPay was NOT called for query
-    wireMockServer.verify(
-        0, postRequestedFor(urlEqualTo("/api/session/800")));
+    wireMockServer.verify(0, postRequestedFor(urlEqualTo("/api/session/800")));
   }
 
   // ─── T-028: Payment with subscribe=true ───
 
   @Test
-  @DisplayName("creates payment+subscribe session with subscribe=true, persists subscribe=true, returns 201")
+  @DisplayName(
+      "creates payment+subscribe session with subscribe=true, persists subscribe=true, returns 201")
   void createPaymentWithSubscribeSuccess() throws Exception {
     wireMockServer.stubFor(
         WireMock.post(urlEqualTo("/api/session"))
@@ -1287,7 +1308,8 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.reference").value("ORDER-SUBSCRIBE-001"))
         .andExpect(jsonPath("$.status").value("PENDING"))
         .andExpect(
-            jsonPath("$.processUrl").value("https://checkout-test.placetopay.ec/session/900/sub-pay"));
+            jsonPath("$.processUrl")
+                .value("https://checkout-test.placetopay.ec/session/900/sub-pay"));
 
     var saved = sessionRepository.findByMerchantReference("ORDER-SUBSCRIBE-001");
     org.junit.jupiter.api.Assertions.assertTrue(saved.isPresent());
@@ -1304,12 +1326,19 @@ class PaymentSessionControllerIntegrationTest {
   }
 
   @Test
-  @DisplayName("GET PENDING payment+subscribe session refreshes from PlacetoPay, persists both payment and subscription token")
+  @DisplayName(
+      "GET PENDING payment+subscribe session refreshes from PlacetoPay, persists both payment and"
+          + " subscription token")
   void getPaymentWithSubscribeRefreshesAndPersistsBoth() throws Exception {
-    insertSession("ORDER-SUBSCRIBE-GET-001", 901L, "PENDING", "https://checkout-test.placetopay.ec/session/901/sub-pay");
+    insertSession(
+        "ORDER-SUBSCRIBE-GET-001",
+        901L,
+        "PENDING",
+        "https://checkout-test.placetopay.ec/session/901/sub-pay");
 
     // Mark the session as subscribe=true so GetPaymentSessionUseCase queries subscriptions
-    var sessionEntity = sessionRepository.findByMerchantReference("ORDER-SUBSCRIBE-GET-001").orElseThrow();
+    var sessionEntity =
+        sessionRepository.findByMerchantReference("ORDER-SUBSCRIBE-GET-001").orElseThrow();
     sessionEntity.setSubscribe(true);
     sessionRepository.save(sessionEntity);
 
@@ -1318,50 +1347,50 @@ class PaymentSessionControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "requestId": 901,
-                      "status": {
-                        "status": "APPROVED",
-                        "reason": "00",
-                        "message": "Approved",
-                        "date": "2026-08-19T11:00:00-05:00"
-                      },
-                      "request": null,
-                      "payment": [
-                        {
-                          "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T11:00:00-05:00"},
-                          "internalReference": 67890,
-                          "reference": "ORDER-SUBSCRIBE-GET-001",
-                          "paymentMethod": "visa",
-                          "paymentMethodName": "Visa",
-                          "issuerName": "Banco Pichincha",
-                          "franchise": "PS_VS",
-                          "authorization": "AUTH999",
-                          "receipt": "R009",
-                          "refunded": false,
-                          "amount": null
-                        }
-                      ],
-                      "subscription": {
-                        "status": {
-                          "status": "OK",
-                          "reason": "00",
-                          "message": "Subscription tokenized",
-                          "date": "2026-08-19T11:00:00-05:00"
-                        },
-                        "type": "token",
-                        "instrument": [
-                          {"keyword": "token", "value": "f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2", "displayOn": "none"},
-                          {"keyword": "subtoken", "value": "1234567890123456", "displayOn": "none"},
-                          {"keyword": "franchise", "value": "visa", "displayOn": "none"},
-                          {"keyword": "franchiseName", "value": "Visa", "displayOn": "none"},
-                          {"keyword": "issuerName", "value": "Banco Pichincha", "displayOn": "none"},
-                          {"keyword": "lastDigits", "value": "3456", "displayOn": "none"},
-                          {"keyword": "validUntil", "value": "2029-12-31", "displayOn": "none"}
-                        ]
-                      }
-                    }
-                    """)));
+{
+  "requestId": 901,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "Approved",
+    "date": "2026-08-19T11:00:00-05:00"
+  },
+  "request": null,
+  "payment": [
+    {
+      "status": {"status": "APPROVED", "reason": "00", "message": "Approved", "date": "2026-08-19T11:00:00-05:00"},
+      "internalReference": 67890,
+      "reference": "ORDER-SUBSCRIBE-GET-001",
+      "paymentMethod": "visa",
+      "paymentMethodName": "Visa",
+      "issuerName": "Banco Pichincha",
+      "franchise": "PS_VS",
+      "authorization": "AUTH999",
+      "receipt": "R009",
+      "refunded": false,
+      "amount": null
+    }
+  ],
+  "subscription": {
+    "status": {
+      "status": "OK",
+      "reason": "00",
+      "message": "Subscription tokenized",
+      "date": "2026-08-19T11:00:00-05:00"
+    },
+    "type": "token",
+    "instrument": [
+      {"keyword": "token", "value": "f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2", "displayOn": "none"},
+      {"keyword": "subtoken", "value": "1234567890123456", "displayOn": "none"},
+      {"keyword": "franchise", "value": "visa", "displayOn": "none"},
+      {"keyword": "franchiseName", "value": "Visa", "displayOn": "none"},
+      {"keyword": "issuerName", "value": "Banco Pichincha", "displayOn": "none"},
+      {"keyword": "lastDigits", "value": "3456", "displayOn": "none"},
+      {"keyword": "validUntil", "value": "2029-12-31", "displayOn": "none"}
+    ]
+  }
+}
+""")));
 
     mockMvc
         .perform(
@@ -1372,7 +1401,9 @@ class PaymentSessionControllerIntegrationTest {
         .andExpect(jsonPath("$.status").value("APPROVED"))
         .andExpect(jsonPath("$.requestId").value(901))
         .andExpect(jsonPath("$.subscriptions").exists())
-        .andExpect(jsonPath("$.subscriptions[0].token").value("f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2"))
+        .andExpect(
+            jsonPath("$.subscriptions[0].token")
+                .value("f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2"))
         .andExpect(jsonPath("$.subscriptions[0].subtoken").value("1234567890123456"))
         .andExpect(jsonPath("$.subscriptions[0].franchise").value("visa"))
         .andExpect(jsonPath("$.subscriptions[0].lastDigits").value("3456"));
@@ -1380,7 +1411,8 @@ class PaymentSessionControllerIntegrationTest {
     // Verify subscription was persisted in payment_subscription table
     var subs = subscriptionRepository.findByPaymentSessionId(sessionEntity.getId());
     org.junit.jupiter.api.Assertions.assertEquals(1, subs.size());
-    org.junit.jupiter.api.Assertions.assertEquals("f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2", subs.get(0).getToken());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2", subs.get(0).getToken());
     org.junit.jupiter.api.Assertions.assertEquals("visa", subs.get(0).getFranchise());
     org.junit.jupiter.api.Assertions.assertEquals("3456", subs.get(0).getLastDigits());
 

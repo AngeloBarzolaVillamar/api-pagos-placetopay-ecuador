@@ -28,8 +28,7 @@ public class InvalidateTokenUseCase {
   private final CheckoutGateway checkoutGateway;
 
   public InvalidateTokenUseCase(
-      SubscriptionPort subscriptionPort,
-      CheckoutGateway checkoutGateway) {
+      SubscriptionPort subscriptionPort, CheckoutGateway checkoutGateway) {
     this.subscriptionPort = subscriptionPort;
     this.checkoutGateway = checkoutGateway;
   }
@@ -65,8 +64,7 @@ public class InvalidateTokenUseCase {
     CheckoutGateway.InvalidateTokenResult gatewayResult =
         checkoutGateway.invalidateToken(gatewayRequest);
 
-    if (gatewayResult.status() == null
-        || "FAILED".equalsIgnoreCase(gatewayResult.status())) {
+    if (gatewayResult.status() == null || "FAILED".equalsIgnoreCase(gatewayResult.status())) {
       String maskedToken =
           token.substring(0, Math.min(6, token.length()))
               + "..."
@@ -76,17 +74,13 @@ public class InvalidateTokenUseCase {
           maskedToken,
           gatewayResult.status(),
           gatewayResult.reason());
-      throw new InvalidateTokenException(
-          gatewayResult.reason(), gatewayResult.message());
+      throw new InvalidateTokenException(gatewayResult.reason(), gatewayResult.message());
     }
 
     OffsetDateTime now = OffsetDateTime.now();
     Subscription invalidatedSubscription =
         subscription.withStatus(
-            "INVALIDATED",
-            gatewayResult.reason(),
-            gatewayResult.message(),
-            now);
+            "INVALIDATED", gatewayResult.reason(), gatewayResult.message(), now);
 
     subscriptionPort.save(invalidatedSubscription);
 

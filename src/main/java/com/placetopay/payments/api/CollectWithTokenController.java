@@ -26,7 +26,9 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
  */
 @RestController
 @RequestMapping("/api/v1/payments/collect")
-@Tag(name = "Token Collection", description = "Charge a tokenized payment method without user interaction")
+@Tag(
+    name = "Token Collection",
+    description = "Charge a tokenized payment method without user interaction")
 public class CollectWithTokenController {
 
   private final CollectWithTokenUseCase collectUseCase;

@@ -1,7 +1,6 @@
 package com.placetopay.payments.api;
 
 import com.placetopay.payments.api.dto.CreateSessionApiRequest;
-import com.placetopay.payments.api.dto.CreateSessionApiRequest.DispersionAmountRequest;
 import com.placetopay.payments.api.dto.CreateSessionApiRequest.DispersionRequest;
 import com.placetopay.payments.api.dto.CreateSessionApiRequest.RecurringRequest;
 import com.placetopay.payments.api.dto.CreateSessionApiRequest.SubscriptionRequest;
@@ -190,9 +189,18 @@ public class PaymentSessionController {
             result.createdAt(),
             result.updatedAt(),
             result.subscriptions().stream()
-                .map(s -> new GetSessionApiResponse.SubscriptionSummary(
-                    s.id(), s.status(), s.type(), s.token(), s.subtoken(),
-                    s.franchise(), s.franchiseName(), s.lastDigits(), s.validUntil()))
+                .map(
+                    s ->
+                        new GetSessionApiResponse.SubscriptionSummary(
+                            s.id(),
+                            s.status(),
+                            s.type(),
+                            s.token(),
+                            s.subtoken(),
+                            s.franchise(),
+                            s.franchiseName(),
+                            s.lastDigits(),
+                            s.validUntil()))
                 .toList());
 
     return ResponseEntity.ok(response);
@@ -269,10 +277,7 @@ public class PaymentSessionController {
       return null;
     }
     return new Recurring(
-        recurring.periodicity(),
-        recurring.interval(),
-        recurring.maxPeriods(),
-        recurring.dueDate());
+        recurring.periodicity(), recurring.interval(), recurring.maxPeriods(), recurring.dueDate());
   }
 
   private java.util.List<Dispersion> toDomainDispersion(

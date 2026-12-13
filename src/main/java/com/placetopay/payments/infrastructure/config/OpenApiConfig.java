@@ -2,7 +2,6 @@ package com.placetopay.payments.infrastructure.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -26,12 +25,7 @@ public class OpenApiConfig {
                 .description(
                     "Backend de procesamiento de pagos con PlacetoPay (Ecuador). "
                         + "Integracion con WSSE UsernameToken Profile para autenticacion.")
-                .contact(
-                    new Contact()
-                        .name("PlacetoPay Payments Team")
-                        .url("https://placetopay.ec")
-                        .email("dev@placetopay.ec"))
-                .license(new License().name("Proprietary").url("https://placetopay.ec/terms")))
+                .license(new License().name("MIT")))
         .servers(
             List.of(
                 new Server().url("http://localhost:8080").description("Local development"),

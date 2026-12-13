@@ -42,11 +42,7 @@ public class RedisRateLimiterAdapter implements RateLimiterPort {
 
     boolean allowed = count != null && count <= maxRequests;
     log.debug(
-        "RateLimit tryConsume key={} count={} max={} allowed={}",
-        key,
-        count,
-        maxRequests,
-        allowed);
+        "RateLimit tryConsume key={} count={} max={} allowed={}", key, count, maxRequests, allowed);
     return allowed;
   }
 }

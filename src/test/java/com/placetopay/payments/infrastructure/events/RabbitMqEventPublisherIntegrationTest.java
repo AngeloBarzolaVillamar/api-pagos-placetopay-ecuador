@@ -110,10 +110,7 @@ class RabbitMqEventPublisherIntegrationTest {
     UUID aggregateId = UUID.randomUUID();
     DomainEvent event =
         DomainEvent.create(
-            "SubscriptionCreated",
-            aggregateId,
-            "PaymentSession",
-            "{\"reference\":\"SUB-001\"}");
+            "SubscriptionCreated", aggregateId, "PaymentSession", "{\"reference\":\"SUB-001\"}");
 
     eventPublisher.publish(event);
 
@@ -165,10 +162,7 @@ class RabbitMqEventPublisherIntegrationTest {
     UUID aggregateId = UUID.randomUUID();
     DomainEvent event =
         DomainEvent.create(
-            "TransactionReversed",
-            aggregateId,
-            "Transaction",
-            "{\"internalReference\":123456}");
+            "TransactionReversed", aggregateId, "Transaction", "{\"internalReference\":123456}");
 
     eventPublisher.publish(event);
 
@@ -193,8 +187,7 @@ class RabbitMqEventPublisherIntegrationTest {
   void publishEvent_alsoDeliveredToAllQueue() {
     UUID aggregateId = UUID.randomUUID();
     DomainEvent event =
-        DomainEvent.create(
-            "PaymentRejected", aggregateId, "PaymentSession", "{\"reason\":\"PC\"}");
+        DomainEvent.create("PaymentRejected", aggregateId, "PaymentSession", "{\"reason\":\"PC\"}");
 
     eventPublisher.publish(event);
 
@@ -223,11 +216,9 @@ class RabbitMqEventPublisherIntegrationTest {
     assertThat(
             RabbitMqEventPublisherAdapter.deriveRoutingKey("SubscriptionCreated", "PaymentSession"))
         .isEqualTo("subscription.created");
-    assertThat(
-            RabbitMqEventPublisherAdapter.deriveRoutingKey("AutopayRegistered", "Autopay"))
+    assertThat(RabbitMqEventPublisherAdapter.deriveRoutingKey("AutopayRegistered", "Autopay"))
         .isEqualTo("autopay.registered");
-    assertThat(
-            RabbitMqEventPublisherAdapter.deriveRoutingKey("TransactionReversed", "Transaction"))
+    assertThat(RabbitMqEventPublisherAdapter.deriveRoutingKey("TransactionReversed", "Transaction"))
         .isEqualTo("transaction.reversed");
     assertThat(RabbitMqEventPublisherAdapter.deriveRoutingKey("RefundProcessed", "Transaction"))
         .isEqualTo("refund.processed");

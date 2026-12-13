@@ -125,11 +125,7 @@ class AutopayCancelControllerIntegrationTest {
   }
 
   private PaymentAutopayEntity createAutopay(
-      UUID sessionId,
-      String reference,
-      String status,
-      String autopayId,
-      OffsetDateTime createdAt) {
+      UUID sessionId, String reference, String status, String autopayId, OffsetDateTime createdAt) {
     return autopayRepository.save(
         PaymentAutopayEntity.builder()
             .id(UUID.randomUUID())
@@ -371,11 +367,7 @@ class AutopayCancelControllerIntegrationTest {
   void cancelAutopayWithoutAutopayId() throws Exception {
     PaymentSessionEntity session = createSession("SESSION-CANCEL-007");
     createAutopay(
-        session.getId(),
-        "AUTOPAY-CANCEL-007",
-        "PENDING",
-        null,
-        OffsetDateTime.now(ZoneOffset.UTC));
+        session.getId(), "AUTOPAY-CANCEL-007", "PENDING", null, OffsetDateTime.now(ZoneOffset.UTC));
 
     mockMvc
         .perform(

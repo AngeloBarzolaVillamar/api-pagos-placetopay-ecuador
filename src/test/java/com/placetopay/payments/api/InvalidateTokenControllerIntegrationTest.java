@@ -167,10 +167,10 @@ class InvalidateTokenControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "APPROVED", "reason": "00", "message": "The petition has been successfully approved", "date": "2026-08-20T10:00:00-05:00"}
-                    }
-                    """)));
+{
+  "status": {"status": "APPROVED", "reason": "00", "message": "The petition has been successfully approved", "date": "2026-08-20T10:00:00-05:00"}
+}
+""")));
 
     mockMvc
         .perform(
@@ -185,8 +185,7 @@ class InvalidateTokenControllerIntegrationTest {
 
     var subscription = subscriptionRepository.findByToken(token);
     org.junit.jupiter.api.Assertions.assertTrue(subscription.isPresent());
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "INVALIDATED", subscription.get().getStatus());
+    org.junit.jupiter.api.Assertions.assertEquals("INVALIDATED", subscription.get().getStatus());
 
     wireMockServer.verify(1, postRequestedFor(urlEqualTo("/api/instrument/invalidate")));
   }
@@ -220,10 +219,10 @@ class InvalidateTokenControllerIntegrationTest {
             .willReturn(
                 okJson(
                     """
-                    {
-                      "status": {"status": "FAILED", "reason": "XN", "message": "The token used is invalid", "date": "2026-08-20T11:00:00-05:00"}
-                    }
-                    """)));
+{
+  "status": {"status": "FAILED", "reason": "XN", "message": "The token used is invalid", "date": "2026-08-20T11:00:00-05:00"}
+}
+""")));
 
     mockMvc
         .perform(
