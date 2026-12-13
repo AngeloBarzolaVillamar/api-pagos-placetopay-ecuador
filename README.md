@@ -1,259 +1,213 @@
-# Payments Service — PlacetoPay Integration
+# API de pagos con PlacetoPay en Java y Spring Boot (Ecuador)
 
-Backend de procesamiento de pagos con PlacetoPay (Ecuador) construido con Spring Boot 4 y arquitectura Clean/Hexagonal.
+API REST para integrar la pasarela de pagos PlacetoPay (Checkout y AutoPay) en aplicaciones de Ecuador. Permite crear y consultar sesiones de pago, recibir webhooks, gestionar cobros con token y registrar el estado de las transacciones. Está construida con Java 21, Spring Boot 4 y PostgreSQL.
 
-## Stack
+**English:** REST payment API for PlacetoPay Checkout and AutoPay in Ecuador, built with Java and Spring Boot.
 
-- **Java 21** + **Spring Boot 4.0.7**
-- **PostgreSQL 16** — persistencia de dominio
-- **Redis 7** — rate limiting + idempotencia
-- **RabbitMQ 3** — eventos de dominio (async)
-- **Resilience4j** — Circuit Breaker + Retry + Time Limiter
-- **Flyway** — migraciones versionadas (9 migraciones)
-- **SpringDoc OpenAPI** — documentacion API en `/swagger-ui.html`
-- **Micrometer + Prometheus** — metricas en `/actuator/prometheus`
-- **JWT** — autenticacion stateless
-- **Testcontainers + WireMock** — tests de integracion
+Este es un proyecto de integración independiente. Para comunicarse con PlacetoPay se necesitan credenciales propias del proveedor; este repositorio no incluye credenciales reales.
 
-## Arquitectura
+[Funcionalidades](#funcionalidades) · [Inicio rápido](#inicio-rápido) · [Ejemplo de uso](#ejemplo-de-uso) · [Endpoints](#endpoints-rest) · [Configuración](#configuración) · [Pruebas](#pruebas) · [Producción](#despliegue-en-producción)
 
-Patron Clean/Hexagonal por paquetes:
+## Funcionalidades
 
-```
-com.placetopay.payments
-├── domain          # Entidades, value objects, ports (interfaces)
-├── application     # Use cases (orquestacion de dominio)
-├── infrastructure  # Adaptadores: JPA, Redis, RabbitMQ, PlacetoPay clients
-└── api             # REST controllers, DTOs, GlobalExceptionHandler
-```
+- **Checkout:** sesiones de pago simple, recurrente, con dispersión, suscripción o preautorización (`checkin`).
+- **Seguimiento:** consulta por referencia, actualización de estados pendientes y cancelación de sesiones pendientes.
+- **AutoPay:** creación, consulta, listado y cancelación de autorizaciones de cobro recurrente.
+- **Tokenización:** cobro con token de suscripción e invalidación de tokens.
+- **Webhooks:** recepción de notificaciones de PlacetoPay con verificación de firma.
+- **Persistencia y operación:** PostgreSQL con Flyway, Redis para idempotencia y límites de solicitudes, RabbitMQ para eventos, métricas con Micrometer y Prometheus.
+- **Seguridad:** autenticación JWT para los endpoints protegidos y manejo de errores con Problem Details.
+
+El flujo principal es: tu aplicación solicita una sesión → el servicio consulta PlacetoPay → devuelve `processUrl` → el comprador completa el checkout → el servicio recibe la notificación y actualiza el estado.
+
+## Tecnologías y arquitectura
+
+| Componente | Uso |
+| --- | --- |
+| Java 21 y Spring Boot 4.0.7 | API REST y lógica de aplicación |
+| PostgreSQL 16 y Flyway | Datos y migraciones |
+| Redis 7 | Idempotencia y rate limiting |
+| RabbitMQ 3 | Publicación de eventos |
+| Resilience4j | Reintentos y circuit breaker para llamadas al proveedor |
+| SpringDoc OpenAPI | Documentación interactiva en desarrollo |
+| Testcontainers y WireMock | Pruebas de integración |
+
+El código se organiza en `domain` (modelos y puertos), `application` (casos de uso), `infrastructure` (adaptadores de persistencia, Redis, RabbitMQ y PlacetoPay) y `api` (controladores y DTO).
+
+## Inicio rápido
+
+### Requisitos
+
+- Java 21
+- Maven 3.9 o superior
+- Docker con Docker Compose
+- Credenciales de **sandbox** de PlacetoPay para probar operaciones contra el proveedor
+
+### 1. Configurar el entorno
+
+~~~bash
+cp .env.example .env
+~~~
+
+Edita `.env` y reemplaza todos los valores de ejemplo que representen usuarios, contraseñas o claves. Para usar Checkout o AutoPay en sandbox, configura `PLACETOPAY_LOGIN` y `PLACETOPAY_SECRET_KEY` con tus credenciales. El archivo `.env` está excluido de Git.
+
+### 2. Iniciar PostgreSQL, Redis y RabbitMQ
+
+~~~bash
+docker compose up -d postgres redis rabbitmq
+~~~
+
+### 3. Cargar variables e iniciar la API
+
+Spring Boot no carga `.env` automáticamente cuando se ejecuta con Maven. En **PowerShell**:
+
+~~~powershell
+Get-Content .env | ForEach-Object {
+  if ($_ -match '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+    [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
+  }
+}
+mvn spring-boot:run
+~~~
+
+En **Bash**:
+
+~~~bash
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in ''|'#'*) continue ;; esac
+  export "$line"
+done < .env
+mvn spring-boot:run
+~~~
+
+La API estará en `http://localhost:8080`. Comprueba `http://localhost:8080/actuator/health` y, en desarrollo, abre `http://localhost:8080/swagger-ui.html`.
+
+## Ejemplo de uso
+
+Los valores entre `< >` son marcadores; usa tus variables locales. La creación de una sesión requiere credenciales válidas de PlacetoPay.
+
+### 1. Obtener un JWT
+
+~~~bash
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"<AUTH_USERNAME>","password":"<AUTH_PASSWORD>"}'
+~~~
+
+La respuesta incluye `token`, `tokenType` y `expiresIn`. El inicio de sesión usa `AUTH_USERNAME` y `AUTH_PASSWORD` configurados en el servidor.
+
+### 2. Crear una sesión de pago
+
+~~~bash
+curl -X POST http://localhost:8080/api/v1/payments/sessions \
+  -H "Authorization: Bearer <JWT>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reference": "pedido-ejemplo-001",
+    "currency": "USD",
+    "amount": 10.50,
+    "description": "Pedido de ejemplo",
+    "returnUrl": "https://example.com/pagos/retorno",
+    "cancelUrl": "https://example.com/pagos/cancelado",
+    "ipAddress": "127.0.0.1",
+    "userAgent": "ejemplo-readme",
+    "locale": "es_EC"
+  }'
+~~~
+
+La respuesta `201 Created` incluye `requestId`, `reference`, `status` y `processUrl`. Redirige al comprador a `processUrl` y consulta el resultado por referencia o procesa el webhook.
+
+### 3. Consultar el estado
+
+~~~bash
+curl -H "Authorization: Bearer <JWT>" \
+  http://localhost:8080/api/v1/payments/sessions/pedido-ejemplo-001
+~~~
+
+Si la sesión aún está pendiente, el servicio consulta su estado en PlacetoPay antes de responder.
 
 ## Endpoints REST
 
-### Payment Sessions
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `POST` | `/api/v1/payments/sessions` | Crear sesion de pago (simple, recurrente, dispersion, preautorizacion) |
-| `GET` | `/api/v1/payments/sessions/{reference}` | Consultar sesion por referencia |
-| `POST` | `/api/v1/payments/sessions/{reference}/cancel` | Cancelar sesion de pago |
-
-### Transaction Actions
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `POST` | `/api/v1/payments/transactions/{internalReference}/{action}` | Ejecutar accion sobre transaccion (`reverse`, `checkout`, `reauthorization`, `confirm`, `cancel`) |
-
-### Token Collection
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `POST` | `/api/v1/payments/collect` | Cobro con token (sin interaccion del usuario) |
-| `POST` | `/api/v1/payments/tokens/{token}/invalidate` | Invalidar token de suscripcion |
-
-### AutoPay
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `POST` | `/api/v1/payments/autopays/sessions` | Crear sesion AutoPay (autorizacion de cobros recurrentes) |
-| `GET` | `/api/v1/payments/autopays/{reference}` | Consultar AutoPay por referencia |
-| `GET` | `/api/v1/payments/autopays` | Listar AutoPays con filtros (status, reference, dateFrom, dateTo) y paginacion |
+| Método | Ruta | Función |
+| --- | --- | --- |
+| `POST` | `/api/v1/auth/login` | Obtener un JWT |
+| `POST` | `/api/v1/payments/sessions` | Crear sesión de Checkout |
+| `GET` | `/api/v1/payments/sessions/{reference}` | Consultar sesión |
+| `POST` | `/api/v1/payments/sessions/{reference}/cancel` | Cancelar sesión pendiente |
+| `POST` | `/api/v1/payments/transactions/{internalReference}/{action}` | Ejecutar acción sobre transacción |
+| `POST` | `/api/v1/payments/collect` | Cobrar con token |
+| `POST` | `/api/v1/payments/tokens/{token}/invalidate` | Invalidar token |
+| `POST` | `/api/v1/payments/autopays/sessions` | Crear sesión AutoPay |
+| `GET` | `/api/v1/payments/autopays/{reference}` | Consultar AutoPay |
+| `GET` | `/api/v1/payments/autopays` | Listar AutoPays |
 | `POST` | `/api/v1/payments/autopays/{reference}/cancel` | Cancelar AutoPay |
+| `POST` | `/api/v1/payments/webhooks/placetopay` | Recibir notificación del proveedor |
+| `GET` | `/actuator/health` | Estado de la aplicación |
 
-### Webhooks
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `POST` | `/api/v1/payments/webhooks/placetopay` | Recibir notificaciones de PlacetoPay (sin JWT, validacion por signature) |
+Los endpoints de pagos requieren `Authorization: Bearer <JWT>`. El login, el webhook y `/actuator/health` no requieren JWT. Consulta Swagger UI en el perfil de desarrollo para los esquemas completos de solicitud y respuesta.
 
-### Authentication
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `POST` | `/api/v1/auth/login` | Autenticar y obtener JWT token (publico, sin JWT requerido) |
+Las acciones disponibles para una transacción son `reverse`, `checkout`, `reauthorization`, `confirm` y `cancel`. Las migraciones Flyway `V1` a `V9` crean las tablas de sesiones, transacciones, webhooks, suscripciones, AutoPay y auditoría.
 
-### Actuator
-| Metodo | Path | Descripcion |
-|--------|------|-------------|
-| `GET` | `/actuator/health` | Health check |
-| `GET` | `/actuator/prometheus` | Metricas Prometheus |
-| `GET` | `/actuator/metrics` | Metricas Micrometer |
+## Configuración
 
-## Desarrollo Local
+El catálogo de variables está en [`.env.example`](.env.example). Las más importantes son:
 
-### Prerequisitos
-- Java 21
-- Maven 3.9+
-- Docker + Docker Compose
+| Variable | Propósito |
+| --- | --- |
+| `PLACETOPAY_LOGIN`, `PLACETOPAY_SECRET_KEY` | Autenticación con PlacetoPay |
+| `PLACETOPAY_BASE_URL`, `PLACETOPAY_AUTOPAY_BASE_URL` | URLs de Checkout y AutoPay; el ejemplo apunta a sandbox |
+| `JWT_SECRET` | Firma de los JWT emitidos por este servicio |
+| `AUTH_USERNAME`, `AUTH_PASSWORD` | Credenciales del endpoint de login |
+| `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Conexión a PostgreSQL |
+| `REDIS_HOST`, `REDIS_PASSWORD` | Redis e idempotencia |
+| `RABBITMQ_HOST`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Broker de eventos |
+| `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_WINDOW_SECONDS` | Límite de solicitudes al webhook |
 
-### 1. Configurar variables de entorno
-```bash
-cp .env.example .env
-# Editar .env con credenciales de PlacetoPay sandbox
-```
+No subas `.env`, certificados ni almacenes de claves al repositorio. Los valores conocidos de desarrollo incluidos en el ejemplo o en `docker-compose.yml` no deben utilizarse en un servidor público.
 
-### 2. Levantar infraestructura
-```bash
-docker-compose up -d postgres redis rabbitmq
-```
+## Pruebas
 
-### 3. Compilar y ejecutar
-```bash
-mvn clean compile
-mvn spring-boot:run
-```
-
-La aplicacion inicia en `http://localhost:8080`.
-
-### 4. Swagger UI
-```
-http://localhost:8080/swagger-ui.html
-```
-
-## Testing
-
-```bash
-# Tests unitarios + integracion (MockMvc + WireMock + Testcontainers)
+~~~bash
 mvn test
-
-# Tests contra API real de PlacetoPay sandbox (requiere credenciales en .env)
-$env:PLACETOPAY_LOGIN="..."; $env:PLACETOPAY_SECRET_KEY="..."; $env:PLACETOPAY_BASE_URL="https://checkout-test.placetopay.ec"
-mvn test -Dtest=PlacetoPayClientIntegrationTest -Dsurefire.useFile=false
-
-# Verificacion con JaCoCo (cobertura >= 80%)
 mvn verify
-```
+~~~
 
-## Despliegue con Docker
+`mvn verify` incluye la comprobación de cobertura JaCoCo configurada en [`pom.xml`](pom.xml). Las pruebas con Testcontainers necesitan Docker. La prueba contra la API real de sandbox solo se habilita cuando el proceso tiene `PLACETOPAY_LOGIN` y `PLACETOPAY_SECRET_KEY` con valores no vacíos; ejecútala únicamente con credenciales de prueba válidas. En `.env.example` ambas variables están vacías.
 
-### Produccion con docker-compose.prod.yml
+## Despliegue en producción
 
-```bash
-# 1. Crear .env con credenciales de produccion (ver .env.example)
-cp .env.example .env
-# Editar TODAS las variables — passwords son obligatorios (sin defaults debiles)
+El archivo [`docker-compose.prod.yml`](docker-compose.prod.yml) levanta PostgreSQL, Redis, RabbitMQ y la aplicación con el perfil `prod`. Requiere configurar las contraseñas de infraestructura, `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` y las credenciales del proveedor en un `.env` privado.
 
-# 2. Construir y levantar
-docker-compose -f docker-compose.prod.yml up -d --build
-
-# 3. Verificar
+~~~bash
+docker compose -f docker-compose.prod.yml up -d --build
 curl http://localhost:8080/actuator/health
-```
+~~~
 
-El archivo `docker-compose.prod.yml` incluye:
-- **PostgreSQL 16** con healthcheck y volumen persistente
-- **Redis 7** con maxmemory 256mb + eviction LRU + password obligatoria
-- **RabbitMQ 3** con healthcheck, user/password obligatorios y volumen persistente
-- **App** con perfil `prod`, healthcheck, depends_on service_healthy, red bridge `payments-net`
-- **Passwords obligatorios** (`POSTGRES_PASSWORD:?`, `RABBITMQ_PASSWORD:?`, `REDIS_PASSWORD:?`) — sin defaults debiles
+Este Compose publica la API en el puerto configurado y no incluye un proxy TLS. Antes de exponerla a Internet, configura HTTPS y controla el acceso a la infraestructura. El perfil `prod` deshabilita Swagger UI y limita Actuator a `health` e `info`.
 
-### Perfil de produccion (`application-prod.yml`)
+## Seguridad y observabilidad
 
-El perfil `prod` activa las siguientes diferencias:
-- **TLS/SSL configurable** — activar con `SERVER_SSL_ENABLED=true` + keystore, o detras de reverse proxy (nginx/ALB)
-- **Flyway** `baseline-on-migrate: false` (DB limpia en prod)
-- **Logging** level WARN, `com.placetopay` a INFO
-- **Swagger UI** deshabilitado (seguridad)
-- **Actuator** restringido — solo `health` (sin detalles) e `info`
-- **PlacetoPay URLs** de produccion (`checkout.placetopay.ec`, `api.placetopay.com`)
-- **Secrets obligatorios** — `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` sin defaults
-- **SecurityConfig** protege `test.html`, Swagger, `/actuator/prometheus` y `/actuator/metrics` (requieren JWT)
+- JWT protege las operaciones de pagos. El webhook valida la firma enviada por PlacetoPay.
+- Redis aplica límites de solicitudes al webhook y ayuda a evitar sesiones duplicadas.
+- El interceptor de auditoría registra solicitudes y respuestas hacia el proveedor. En las solicitudes redacta `tranKey` y tokens de suscripción; revisa la retención y el tratamiento de los datos de pago antes de operar con datos reales.
+- Los eventos de dominio se publican en RabbitMQ; las métricas de aplicación se exponen mediante Actuator en el perfil de desarrollo.
+- `docker-compose.yml` y los valores por defecto de desarrollo usan credenciales conocidas. No los uses para un despliegue público.
 
-### TLS/HTTPS en produccion
+El flujo de GitHub Actions ejecuta `mvn clean verify` en `master` y en pull requests. La publicación de la imagen en GitHub Container Registry y su análisis con Trivy se ejecutan manualmente mediante `workflow_dispatch` desde `master`.
 
-**Opcion A: Reverse proxy (recomendado)**
-```bash
-# nginx termina TLS, la app escucha HTTP en 8080
-SERVER_SSL_ENABLED=false
-# Configurar nginx con TLS 1.2/1.3 y proxy_pass a http://app:8080
-```
+## Estructura del proyecto
 
-**Opcion B: TLS directo en la app**
-```bash
-# Generar keystore PKCS12
-keytool -genkeypair -alias payments -keyalg RSA -keysize 2048 \
-  -validity 365 -storetype PKCS12 -keystore keystore.p12
+~~~text
+src/
+├── main/java/com/placetopay/payments/
+│   ├── api/
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+├── main/resources/db/migration/   # Migraciones Flyway
+└── test/                          # Pruebas unitarias y de integración
+~~~
 
-# Configurar env vars
-SERVER_SSL_ENABLED=true
-SSL_KEYSTORE_PATH=classpath:keystore.p12
-SSL_KEYSTORE_PASSWORD=your-keystore-password
-SERVER_PORT=8443
-```
+## Licencia y contribuciones
 
-### Dockerfile multi-stage
-- **Stage 1:** Maven build con dependency caching + layered jar extraction
-- **Stage 2:** JRE 21 runtime con usuario non-root (`appuser`), curl para healthcheck
-- **JAVA_OPTS:** `-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError`
-- **Entrypoint:** `exec java` (PID 1 = Java, graceful shutdown)
-
-## Variables de Entorno
-
-Ver `.env.example` para la lista completa. Variables clave:
-
-| Variable | Default | Descripcion |
-|----------|---------|-------------|
-| `PLACETOPAY_LOGIN` | — | Login de PlacetoPay (obligatorio) |
-| `PLACETOPAY_SECRET_KEY` | — | Secret key de PlacetoPay (obligatorio) |
-| `PLACETOPAY_BASE_URL` | `https://checkout-test.placetopay.ec` | URL base Checkout API |
-| `PLACETOPAY_AUTOPAY_BASE_URL` | `https://api-test.placetopay.com` | URL base AutoPay API |
-| `PLACETOPAY_TIME_EXPIRATION` | `15` | Expiracion de sesion (minutos) |
-| `JWT_SECRET` | `change-me-in-production` | Secret JWT (cambiar en produccion) |
-| `AUTH_USERNAME` | — | Usuario para login (POST /api/v1/auth/login) |
-| `AUTH_PASSWORD` | — | Password para login (cambiar en produccion) |
-| `POSTGRES_URL` | `jdbc:postgresql://localhost:5432/placetopay` | URL JDBC PostgreSQL |
-| `POSTGRES_USER` | `placetopay` | Usuario PostgreSQL |
-| `POSTGRES_PASSWORD` | `placetopay` | Password PostgreSQL (obligatorio en prod) |
-| `REDIS_HOST` | `localhost` | Host Redis |
-| `RABBITMQ_HOST` | `localhost` | Host RabbitMQ |
-| `RABBITMQ_USER` | `guest` | Usuario RabbitMQ |
-| `RABBITMQ_PASSWORD` | `guest` | Password RabbitMQ (obligatorio en prod) |
-| `RATE_LIMIT_MAX_REQUESTS` | `10` | Max requests por ventana (webhook) |
-| `RATE_LIMIT_WINDOW_SECONDS` | `60` | Ventana de rate limiting (segundos) |
-
-## Eventos de Dominio (RabbitMQ)
-
-Exchange topic `payments.events` con 5 queues:
-- `payment.events` — eventos de pago
-- `subscription.events` — eventos de suscripcion
-- `autopay.events` — eventos de AutoPay
-- `transaction.events` — eventos de transacciones
-- `all.events` — catch-all (recibe todos)
-
-Eventos publicados: `PaymentApproved`, `PaymentRejected`, `SubscriptionCreated`, `AutopayRegistered`, `TransactionReversed`, `RefundProcessed`.
-
-## Observabilidad
-
-- **Metricas Prometheus:** `/actuator/prometheus` (6 custom meters: sessions created, collect, autopay, transactions, webhooks)
-- **Audit log:** Tabla `api_audit_log` registra requests/responses con redaction de secrets
-- **Logging estructurado:** ECS JSON con traceId/spanId automatico
-- **Rate limiting:** Redis fixed-window en webhook endpoint (429 Problem Details)
-
-## Base de Datos
-
-9 migraciones Flyway versionadas:
-
-| Migracion | Tabla |
-|-----------|-------|
-| V1 | `payment_session` |
-| V2 | `payment_transaction` |
-| V3 | `webhook_log` |
-| V4 | `recurring_dispersion` (alter session) |
-| V5 | `transaction_action` |
-| V6 | `payment_subscription` |
-| V7 | `token_collect` |
-| V8 | `payment_autopay` |
-| V9 | `api_audit_log` |
-
-## Seguridad
-
-- Autenticacion JWT en todos los endpoints excepto webhook, auth/login y actuator health
-- Endpoint `POST /api/v1/auth/login` emite JWT tokens (credenciales via env vars)
-- Webhook valida signature PlacetoPay (SHA-256 o SHA-1 legacy, sin JWT)
-- Secrets via variables de entorno — nunca en codigo
-- Rate limiting en webhook (Redis fixed-window, 429 Problem Details)
-- Audit log redacta `tranKey` y tokens sensibles antes de persistir
-- TLS 1.2+ requerido para comunicacion con PlacetoPay
-- Perfil `prod`: Swagger UI, test.html y actuator metrics protegidos con JWT
-- Perfil `prod`: `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` obligatorios (sin defaults)
-- Health indicator custom para PlacetoPay (`/actuator/health` incluye `placetopay`)
-
-## CI/CD
-
-Pipeline de GitHub Actions (`.github/workflows/ci-cd.yml`):
-1. **Verify** — `mvn clean verify` con JaCoCo coverage check (>= 80%)
-2. **Docker** — Build y push a GitHub Container Registry (rama `main` solo)
-3. **Security** — Trivy vulnerability scan (CRITICAL/HIGH) + SARIF upload
+Este proyecto se publica bajo la [licencia MIT](LICENSE). Puedes proponer mejoras y correcciones mediante issues y pull requests.

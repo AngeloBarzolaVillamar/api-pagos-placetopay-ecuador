@@ -32,10 +32,14 @@ Thumbs.db
 
 # Environment / Secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+*.keystore
 
 # Docker
 docker-compose.override.yml

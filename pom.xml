@@ -14,8 +14,15 @@
     <groupId>com.placetopay</groupId>
     <artifactId>payments-service</artifactId>
     <version>0.1.0</version>
-    <name>payments-service</name>
-    <description>Backend de procesamiento de pagos con PlacetoPay (Ecuador)</description>
+    <name>API de pagos con PlacetoPay para Ecuador</name>
+    <description>API REST de pagos con PlacetoPay en Java y Spring Boot: Checkout, AutoPay, webhooks y tokenizacion</description>
+
+    <licenses>
+        <license>
+            <name>MIT</name>
+            <url>https://spdx.org/licenses/MIT.html</url>
+        </license>
+    </licenses>
 
     <properties>
         <java.version>21</java.version>
